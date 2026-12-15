@@ -1,3 +1,4 @@
+import { licenseTerms } from './license-terms';
 import { promoPage } from './promos';
 import { InputError } from '../shared/model';
 import { auth } from './auth';
@@ -70,6 +71,16 @@ export async function route(req: Request, env: Env): Promise<Response> {
       publicHeaders,
     );
   }
+  if (path === '/terms') return shell(req, env);
+  if (path === '/license-terms')
+    return new Response(null, { status: 308, headers: { Location: '/terms' } });
+  if (path === '/terms.md')
+    return new Response(licenseTerms(), {
+      headers: {
+        'Content-Type': 'text/plain; charset=utf-8',
+        'Cache-Control': 'no-store',
+      },
+    });
   if (path === '/api/catalog') return json(await catalog(env));
   if (path === '/api/library') return library(req, env);
   const owned = path.match(/^\/api\/ownership\/(listing|collection)\/(\d+)$/);
@@ -101,6 +112,7 @@ export async function route(req: Request, env: Env): Promise<Response> {
     return json(
       {
         schema: 'gam.index.v1',
+        braked: data.braked,
         artist: data.config.artist,
         listings: data.works
           .filter((w) => w.kind === 'listing')

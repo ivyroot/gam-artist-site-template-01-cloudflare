@@ -1,6 +1,7 @@
+import { licenseTerms } from './license-terms';
 import { fromHex, type Work, type Review, type Catalog } from '../shared/model';
 import { config, ensure, type Env } from './env';
-import { syncStatus, catalogIdentity } from './sync';
+import { syncStatus, catalogIdentity, confirmedBrake } from './sync';
 export { sync } from './sync';
 import type { ChainEvent as Event } from '../chain/events';
 import { artistName } from '../chain/rpc';
@@ -120,7 +121,6 @@ export async function catalog(env: Env): Promise<Catalog> {
       order: d.order,
       replaces: d.replaces,
       replaced_by: d.replaced_by,
-      terms: d.terms,
       tags: d.tags,
       file_summary: d.file_summary,
       members:
@@ -131,10 +131,16 @@ export async function catalog(env: Env): Promise<Catalog> {
           : undefined,
     };
   });
-  const s = await syncStatus(env);
+  const [s, braked, name] = await Promise.all([
+    syncStatus(env),
+    confirmedBrake(env),
+    c.ready ? artistName(c).catch(() => null) : null,
+  ]);
   return {
     config: publicConfig,
-    artistName: c.ready ? await artistName(c).catch(() => null) : null,
+    licenseTerms: licenseTerms(),
+    artistName: name,
+    braked,
     works: works.sort((a, b) => (a.order ?? 0) - (b.order ?? 0) || a.id.localeCompare(b.id)),
     reviews: projection.reviews,
     sync: s,
@@ -188,7 +194,7 @@ export function metadata(data: Catalog, w: Work) {
     ...(w.kind === 'listing'
       ? { file_summary: w.file_summary ?? '', replaces: w.replaces, replaced_by: w.replaced_by }
       : { order: w.members ?? [] }),
-    license_terms: `${data.config.origin}/${w.kind}/${w.id}#license-terms`,
+    license_terms: `${data.config.origin}/terms`,
     updated_at: data.sync.updated,
   };
 }

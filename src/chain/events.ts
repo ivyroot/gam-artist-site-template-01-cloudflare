@@ -10,6 +10,7 @@ export interface ChainEvent {
   sourceKey?: string;
 }
 const tags = new Set([
+  'emergency_braked',
   'website_set',
   'listed',
   'collection_set',

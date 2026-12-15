@@ -17,7 +17,6 @@ export interface Work {
   replaces?: string;
   replaced_by?: string;
   order?: number;
-  terms?: string;
   file_summary?: string;
   tags?: string[];
 }
@@ -43,6 +42,8 @@ export interface SiteConfig {
   demo: boolean;
 }
 export interface Catalog {
+  braked: boolean | null;
+  licenseTerms?: string;
   config: SiteConfig;
   artistName?: string | null;
   works: Work[];

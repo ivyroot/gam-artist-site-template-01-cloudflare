@@ -5,3 +5,6 @@ public/samples
 LICENSE
 
 artwork-source/samples
+
+# Keep legal paragraphs stable for review and word diffs.
+public/terms.md

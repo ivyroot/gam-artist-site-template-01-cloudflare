@@ -85,6 +85,12 @@ export async function licenses(
   if (values.length !== 3) throw new HttpError(503, 'Unexpected GAM license view response.');
   return { personal: values[0], commercial: values[1], purchased_at_level: values[2] };
 }
+export async function isBraked(c: SiteConfig, block: string) {
+  const r = await view(c, 'is_braked', { string: c.artist }, block);
+  if (!r || !('prim' in r) || !['True', 'False'].includes(r.prim))
+    throw new HttpError(503, 'Unexpected GAM brake view response.');
+  return r.prim === 'True';
+}
 export async function member(c: SiteConfig, cid: string, lid: string, block: string) {
   const r = await view(
     c,

@@ -1,3 +1,4 @@
+import termsMigration from '../migrations/0004_site_license_terms.sql?raw';
 import promoMigration from '../migrations/0003_promo_files.sql?raw';
 import { beforeAll, describe, expect, inject, it, vi } from 'vitest';
 import { env } from 'cloudflare:test';
@@ -7,6 +8,7 @@ import { b58Encode, PrefixV2 } from '@taquito/utils';
 import { sync } from '../src/worker/sync';
 import worker from '../src/worker/index';
 import {
+  emergencyBrake,
   purchase,
   review,
   setItem,
@@ -108,7 +110,8 @@ describe.skipIf(!settings.enabled)('live TezBox GAM + actual Worker routes', () 
     const bootstrap = toolkit(await InMemorySigner.fromSecretKey(settings.bootstrapKey));
     const chainId = await bootstrap.rpc.getChainId();
     const deployed = await bootstrap.rpc.getScript(settings.contract);
-    expect(JSON.stringify(deployed.code)).toContain('set_collection_item');
+    expect(JSON.stringify(deployed.code)).toContain('%emergency_brake');
+    expect(JSON.stringify(deployed.code)).toContain('is_braked');
     const historyStart = (await bootstrap.rpc.getBlockHeader()).level;
     const funding = await bootstrap.contract
       .batch([
@@ -138,6 +141,7 @@ describe.skipIf(!settings.enabled)('live TezBox GAM + actual Worker routes', () 
     await live.DB.exec(migration);
     await live.DB.exec(sourceMigration);
     await live.DB.exec(promoMigration);
+    await live.DB.exec(termsMigration);
     await live.DB.batch(
       ['events', 'drafts', 'files', 'uploads', 'sessions', 'challenges', 'downloads'].map((t) =>
         live.DB.prepare(`DELETE FROM ${t}`),
@@ -288,5 +292,24 @@ describe.skipIf(!settings.enabled)('live TezBox GAM + actual Worker routes', () 
       ),
     ).toBe(false);
     expect((await call('/download/1/file', undefined, buyerCookie)).status).toBe(403);
+  });
+  it('retires only the temporary artist and keeps direct and collection downloads', async () => {
+    await transact(asArtist, [setItem('0', '1', true), setWork(work)]);
+    await transact(asArtist, [emergencyBrake()]);
+    const catalog = (await (await call('/api/catalog')).json()) as any;
+    expect(catalog.braked).toBe(true);
+    expect(catalog.works.find((w: Work) => w.kind === 'listing' && w.id === '0').active).toBe(true);
+    expect((await readLicense('listing', '0')).personal).toBe('3');
+    for (const id of ['0', '1']) {
+      const response = await call('/download/' + id + '/file', undefined, buyerCookie);
+      expect(response.status).toBe(200);
+      expect(new TextDecoder().decode(await response.arrayBuffer())).toBe(
+        'TezBox original — exact bytes ✓',
+      );
+    }
+    await transact(asBuyer, [review(artistAddress, 'listing', '0', 10, 'After retirement')]);
+    expect(((await (await call('/api/catalog')).json()) as any).reviews[0].comment).toBe(
+      'After retirement',
+    );
   });
 });

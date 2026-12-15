@@ -1,5 +1,7 @@
 # Live TezBox validation
 
+**Historical results for the earlier ABI.** The address below cannot run the new brake test. The current suite checks support before funding temporary wallets and adds a final retirement, review and download test. Use only an existing compatible sandbox contract. The signed suite cannot run if inspection returns no matches.
+
 Validated November 10, 2026 (America/Chicago) against the already running local TezBox, without originating another contract.
 
 - RPC: `http://localhost:8732`
@@ -23,7 +25,7 @@ An isolated `npm run dev` server was also verified with local D1/R2 and no index
 npm run inspect:tezbox
 # Supply these explicitly or configure the ignored working JSON for your sandbox:
 TEZBOX_RPC=http://127.0.0.1:8732 \
-TEZBOX_GAM_ADDRESS=KT19MWS86sukgSsRaMsgpN6EawvGkx6WNbtV npm run test:tezbox
+TEZBOX_GAM_ADDRESS="$COMPATIBLE_LOCAL_GAM" npm run test:tezbox
 ```
 
 Override `TEZBOX_RPC` and `TEZBOX_GAM_ADDRESS` if the sandbox is restarted or a different deployment should be tested. Mutating tests require a loopback RPC host and use the sibling `tezbox/configuration/accounts.hjson` public sandbox Alice account to fund fresh temporary artist and buyer wallets. Private keys stay in test-process memory; they are not written into the template or logs. Each run creates separate artist records and consumes sandbox tez.

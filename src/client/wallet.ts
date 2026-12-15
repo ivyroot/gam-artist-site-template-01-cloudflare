@@ -53,15 +53,26 @@ export async function send(
   c: SiteConfig,
   transactions: Transaction[],
   progress: (s: string) => void,
-  artistOnly = false,
+  purpose: 'buyer' | 'publish' | 'brake' = 'buyer',
 ) {
+  // Only the dedicated confirmation flow may send a brake. Never accept one
+  // from a normal publishing batch or a buyer transaction.
+  const brake = purpose === 'brake';
+  const artistOnly = purpose !== 'buyer';
+  if (
+    brake
+      ? transactions.length !== 1 || transactions[0].entrypoint !== 'emergency_brake'
+      : transactions.some((tx) => tx.entrypoint === 'emergency_brake')
+  )
+    throw new Error('Emergency Brake requires separate confirmation.');
   const { toolkit, address } = await connect(c);
-  const signedIn = await api<{ address: string | null }>('/api/session');
+  const signedIn = await api<{ address: string | null; role: string | null }>('/api/session');
   if (!signedIn.address || signedIn.address !== address)
     throw new Error(
       'Your wallet account differs from your site sign-in. Use Switch wallet and sign in with the account you want to use.',
     );
-  if (artistOnly && address !== c.artist) throw new Error('Choose the configured artist wallet.');
+  if (artistOnly && (address !== c.artist || signedIn.role !== 'admin'))
+    throw new Error('Sign in with the configured artist wallet.');
   progress('Approve the transaction in your wallet…');
   const op = await toolkit.wallet
     .batch(
@@ -77,7 +88,10 @@ export async function send(
   // Keep the submitted hash visible and recoverable even if confirmation polling fails.
   progress(`Submitted ${op.opHash}. Waiting for confirmation…`);
   if (artistOnly) await api(inventoryApi('operation'), { hash: op.opHash }).catch(() => {});
-  await op.confirmation(2);
+  // The confirmed catalog reads head minus two. Wait for that depth on retirement.
+  await op.confirmation(brake ? 3 : 2);
+  if ((await op.status()) !== 'applied')
+    throw new Error(`Transaction ${op.opHash} was not applied. Check the wallet receipt.`);
   progress(`Confirmed ${op.opHash}. Catalog updates after indexing.`);
   return op.opHash;
 }

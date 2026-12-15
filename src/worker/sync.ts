@@ -1,4 +1,4 @@
-import { chainHead, remote } from '../chain/rpc';
+import { chainHead, isBraked, remote } from '../chain/rpc';
 import { rpcEvents, type ChainEvent } from '../chain/events';
 import { config, ensure, type Env } from './env';
 import type { SiteConfig } from '../shared/model';
@@ -20,6 +20,27 @@ export function catalogIdentity(c: SiteConfig) {
     c.catalogStartLevel ?? 0,
     c.catalogSource === 'rpc' ? '' : c.indexer,
   ]);
+}
+// Events are artist-wide, independent of website ID. A partial history can
+// establish retirement but cannot establish its absence (including late starts).
+export async function confirmedBrake(env: Env): Promise<boolean | null> {
+  const c = config(env);
+  if (!c.ready) return null;
+  const receipt = await env.DB.prepare(
+    `SELECT 1 FROM events e JOIN catalog_state s ON s.id=1
+     WHERE s.identity=? AND e.tag='emergency_braked'
+     AND json_extract(e.payload,'$.artist')=? LIMIT 1`,
+  )
+    .bind(catalogIdentity(c), c.artist)
+    .first();
+  if (receipt) return true;
+  try {
+    const head = await chainHead(c);
+    return await isBraked(c, String(Math.max(0, head.level - 2)));
+  } catch {
+    // An unavailable view (including a legacy contract) must not break delivery.
+    return null;
+  }
 }
 export async function syncStatus(env: Env) {
   const c = config(env);

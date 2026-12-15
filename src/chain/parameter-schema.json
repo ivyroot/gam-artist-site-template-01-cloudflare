@@ -294,8 +294,17 @@
                           ]
                         },
                         {
-                          "prim": "bytes",
-                          "annots": ["%set_name"]
+                          "prim": "or",
+                          "args": [
+                            {
+                              "prim": "bytes",
+                              "annots": ["%set_name"]
+                            },
+                            {
+                              "prim": "unit",
+                              "annots": ["%emergency_brake"]
+                            }
+                          ]
                         }
                       ]
                     }

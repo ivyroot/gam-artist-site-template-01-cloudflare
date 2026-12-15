@@ -8,6 +8,26 @@ Use Cloudflare's supported D1 export/restore and R2 object-copy tools for your a
 
 Rotate `SESSION_SECRET` using Cloudflare's runtime secrets mechanism or `cf deploy --secrets-file` with an ignored file. Rotation invalidates all current cookies. Existing on-chain licenses remain valid; buyers sign in again. Clean up the old ignored secret file when no longer needed.
 
+## Emergency Brake
+
+Use this only to retire an artist address permanently. There is no global pause,
+administrator, recovery authority, reset or unbrake. A thief with signing access
+has the same power as the artist. Losing all access to the wallet also loses the
+ability to activate the brake.
+
+1. Verify the chain, GAM contract and full artist address. In the configured Inventory, sign in as artist, open **Emergency Brake** and type `RETIRE`. The action is independent of publishing and sync. Review and approve just `emergency_brake` with `Unit` and zero tez in the wallet. Fees still apply. Never enter a key or seed phrase on the site.
+2. If the site is untrusted or unavailable, use a trusted wallet supporting contract calls from that same address. The contract takes no artist parameter. Only the immediate sender is retired.
+3. Save the operation hash. Check for an applied receipt and `is_braked(artist) = True` at a confirmed block. The site waits for three confirmations and reads two blocks behind head. A submission or timeout alone proves nothing. A repeat leaves the marker intact and emits another receipt.
+4. Check the final URLs, membership and sales history. A purchase executed before retirement may succeed. Later purchases fail with `ARTIST_BRAKED` even for active works. A prior redirect, removal or payout cannot be reversed by braking. Warn buyers through a trusted channel if any URL was compromised.
+5. Secure the wallet, hosting, domain and file store separately. Rotate compromised site credentials and revoke sessions. The brake only constrains GAM. It does not revoke off-chain access. Keep serving and backing up the original site, catalog, terms and files. Verify direct and collection downloads using an existing buyer. Reviews remain available under the original rules.
+
+Old licenses remain tied to the same contract and retired artist address.
+Use a separate identity and separate site data for future sales. Changing a
+configuration cannot migrate licenses or retrofit immutable legacy contracts.
+On an unavailable or incompatible status view, the template locks publication
+and checkout while retaining buyer verification. Verify the configured RPC and
+ABI before diagnosing a retirement. A site lock alone cannot stop on-chain sales.
+
 ## Failure recovery
 
 | Symptom                                     | Action                                                                                                                                                               |
@@ -28,6 +48,9 @@ Rotate `SESSION_SECRET` using Cloudflare's runtime secrets mechanism or `cf depl
 Open the custom URL stored in the active mode’s `inventoryPage` in `site.config.json`. Missing, null, or empty string disables Inventory and its APIs without affecting buyers. Inventory can run only on your computer while the public Cloudflare mode leaves it disabled; configure both modes to use the same Cloudflare database and buckets. There is no `/admin` fallback and no buyer-facing link. If you forget it, recover it from your working `site.config.json` or its private backup; do not add a public redirect. To change it, edit the configuration and redeploy: the Inventory page and its API routes move together. Sessions still require the configured artist wallet; a custom URL is not a substitute for authorization.
 
 ## Domain migration
+
+After retirement the on-chain URL is frozen. Maintain the registered domain.
+The following URL update procedure applies only before retirement.
 
 Copy R2 objects/previews and restore D1 into the replacement infrastructure. Keep the artist wallet, contract, chain, website ID, and private file mapping. Set the new canonical origin, deploy with a fresh secret, and verify an existing licensed buyer can download exact matching bytes. Update `set_website` with the existing website ID and new URL using the artist wallet. Cookies do not migrate; users sign in on the new host.
 

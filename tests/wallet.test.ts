@@ -7,6 +7,9 @@ const state = vi.hoisted(() => ({
   clears: 0,
   disconnects: 0,
   batches: 0,
+  operations: [] as any[],
+  confirmation: vi.fn(),
+  status: vi.fn(),
   constructions: 0,
   network: undefined as any,
 }));
@@ -45,9 +48,16 @@ vi.mock('@taquito/taquito', () => ({
     rpc = { getChainId: async () => 'NetTest' };
     setWalletProvider() {}
     wallet = {
-      batch: () => {
+      batch: (operations: any[]) => {
         state.batches++;
-        throw new Error('Unexpected transaction');
+        state.operations = operations;
+        return {
+          send: async () => ({
+            opHash: 'testHash',
+            confirmation: state.confirmation,
+            status: state.status,
+          }),
+        };
       },
     };
   },
@@ -67,7 +77,7 @@ beforeEach(() => {
   vi.mocked(api).mockImplementation(async (path: string) => {
     if (path === '/api/auth/challenge') return { id: 'challenge', payload: '0501' } as any;
     if (path === '/api/auth/verify') return { address: 'buyer', role: 'buyer' } as any;
-    if (path === '/api/session') return { address: 'artist' } as any;
+    if (path === '/api/session') return { address: 'artist', role: 'admin' } as any;
     return {} as any;
   });
   state.permissionRequests = [];
@@ -98,4 +108,35 @@ it('prevents a transaction from using a different account than the site session'
   state.active = { address: 'buyer', network: { rpcUrl: config.rpc } };
   await expect(send(config, [], () => {})).rejects.toThrow('differs from your site sign-in');
   expect(state.batches).toBe(0);
+});
+
+import { emergencyBrake, setName } from '../src/chain/parameters';
+it('keeps the zero-tez brake separate from publication and checks the configured artist', async () => {
+  const brake = emergencyBrake();
+  expect(brake).toEqual({ entrypoint: 'emergency_brake', value: { prim: 'Unit' }, amount: '0' });
+  await expect(send(config, [brake], vi.fn(), 'publish')).rejects.toThrow('separate confirmation');
+  await expect(send(config, [setName('A'), brake], vi.fn(), 'brake')).rejects.toThrow(
+    'separate confirmation',
+  );
+  state.active = { address: 'buyer', network: { rpcUrl: config.rpc } };
+  vi.mocked(api).mockResolvedValue({ address: 'buyer' });
+  await expect(send(config, [brake], vi.fn(), 'brake')).rejects.toThrow('configured artist');
+  expect(state.batches).toBe(0);
+});
+it('submits only Unit to the configured GAM and waits for an applied receipt at depth three', async () => {
+  state.active = { address: 'artist', network: { rpcUrl: config.rpc } };
+  state.status.mockResolvedValueOnce('applied').mockResolvedValueOnce('backtracked');
+  const confirm = () => send(config, [emergencyBrake()], vi.fn(), 'brake');
+  await expect(confirm()).resolves.toBe('testHash');
+  expect(state.operations).toEqual([
+    {
+      kind: 'transaction',
+      to: config.contract,
+      amount: 0,
+      mutez: true,
+      parameter: { entrypoint: 'emergency_brake', value: { prim: 'Unit' } },
+    },
+  ]);
+  expect(state.confirmation).toHaveBeenCalledWith(3);
+  await expect(confirm()).rejects.toThrow('was not applied');
 });

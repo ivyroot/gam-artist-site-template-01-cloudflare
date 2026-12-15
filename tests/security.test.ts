@@ -1,3 +1,4 @@
+import termsMigration from '../migrations/0004_site_license_terms.sql?raw';
 import promoMigration from '../migrations/0003_promo_files.sql?raw';
 import { beforeAll, beforeEach, describe, it, expect, vi } from 'vitest';
 import { env } from 'cloudflare:test';
@@ -56,10 +57,12 @@ beforeAll(async () => {
   await live.DB.exec(migration);
   await live.DB.exec(sourceMigration);
   await live.DB.exec(promoMigration);
+  await live.DB.exec(termsMigration);
 });
 beforeEach(async () => {
   await live.DB.batch(
     [
+      'site_license_terms',
       'work_promo_files',
       'promo_files',
       'challenges',
@@ -148,11 +151,13 @@ describe('authentication and routing', () => {
     expect((await call('/api/session')).headers.get('Access-Control-Allow-Origin')).toBeNull();
   });
 });
-function rpcLicense(personal = '1', commercial = '0') {
+function rpcLicense(personal = '1', commercial = '0', braked = false) {
   vi.mocked(fetch).mockImplementation(async (input, init) => {
     const url = String(input);
     if (url.endsWith('/chain_id')) return Response.json('NetTest');
     if (url.endsWith('/header')) return Response.json({ level: 100 });
+    if (url.endsWith('/run_script_view') && JSON.parse(String(init?.body)).view === 'is_braked')
+      return Response.json({ data: { prim: braked ? 'True' : 'False' } });
     if (url.endsWith('/run_script_view'))
       return Response.json({
         data: { prim: 'Pair', args: [{ int: personal }, { int: commercial }, { int: '80' }] },
@@ -223,6 +228,26 @@ describe('private delivery', () => {
     expect(r.headers.get('Cache-Control')).toBe('private, no-store, no-transform');
     expect(r.headers.get('Content-Disposition')).toContain("filename*=UTF-8''");
   });
+  it('keeps active snapshots and direct licensed downloads when the artist is braked', async () => {
+    await seedWork();
+    await live.DB.prepare(
+      "UPDATE events SET payload=json_set(payload,'$.active',json('true')) WHERE id=1",
+    ).run();
+    const { cookie } = await signIn();
+    rpcLicense('1', '0', true);
+    expect(await (await call('/api/catalog')).json()).toMatchObject({
+      braked: true,
+      works: [{ id: '0', active: true }],
+    });
+    expect(await (await call('/api/ownership/listing/0', undefined, cookie)).json()).toMatchObject({
+      access: true,
+      viaCollection: false,
+    });
+    const file = await call('/download/0/file', undefined, cookie);
+    expect(new TextDecoder().decode(await file.arrayBuffer())).toBe('the exact original');
+    rpcLicense('0', '0', true);
+    expect((await call('/download/0/file', undefined, cookie)).status).toBe(403);
+  });
   it('rejects an unlicensed wallet and keeps object keys out of metadata', async () => {
     await seedWork();
     const { cookie } = await signIn();
@@ -269,6 +294,7 @@ describe('collection authorization', () => {
       if (url.endsWith('/chain_id')) return Response.json('NetTest');
       if (url.endsWith('/header')) return Response.json({ level: 100 });
       const req = JSON.parse(String(init?.body));
+      if (req.view === 'is_braked') return Response.json({ data: { prim: 'True' } });
       if (req.view === 'in_collection')
         return Response.json({ data: { prim: isMember ? 'True' : 'False' } });
       const isCollection = req.input.args[2].prim === 'Right';
@@ -287,6 +313,25 @@ describe('collection authorization', () => {
     const r = await call('/download/0/file', undefined, cookie);
     expect(r.status).toBe(200);
     await r.arrayBuffer();
+  });
+  it('retains library, collection and exact file access after retirement', async () => {
+    await collection();
+    const { cookie } = await signIn();
+    views(true);
+    expect(await (await call('/api/catalog')).json()).toMatchObject({ braked: true });
+    const owned = await call('/api/ownership/listing/0', undefined, cookie);
+    expect(await owned.json()).toMatchObject({ access: true, viaCollection: true });
+    const library = await call('/api/library', undefined, cookie);
+    expect(((await library.json()) as any).entries.map((e: any) => e.kind).sort()).toEqual([
+      'collection',
+      'listing',
+    ]);
+    const page = await call('/api/download/collection/0', undefined, cookie);
+    expect(await page.json()).toMatchObject({ members: [{ id: '0' }] });
+    const file = await call('/download/0/file', undefined, cookie);
+    expect(new TextDecoder().decode(await file.arrayBuffer())).toBe('the exact original');
+    views(false);
+    expect((await call('/download/0/file', undefined, cookie)).status).toBe(403);
   });
   it('a stale local membership mirror never grants access after on-chain removal', async () => {
     await collection();
@@ -666,5 +711,63 @@ describe('independent promotional library', () => {
     ).toBeNull();
     const draft = (await live.DB.prepare("SELECT data FROM drafts WHERE id='8'").first()) as any;
     expect(JSON.parse(draft.data)).toEqual({ title: 'Legacy' });
+  });
+});
+
+describe('static display license', () => {
+  it('publishes the source unchanged and ignores legacy database wording', async () => {
+    const { default: terms } = await import('../public/terms.md?raw');
+    await live.DB.prepare('INSERT INTO site_license_terms(site,personal,commercial) VALUES(?,?,?)')
+      .bind('legacy-site', 'Old personal terms', 'Old commercial terms')
+      .run();
+    await seedWork();
+    await live.DB.prepare("INSERT INTO drafts(kind,id,data) VALUES('listing','0',?)")
+      .bind(JSON.stringify({ terms: 'Legacy per-artwork terms', long_description: 'Still shown' }))
+      .run();
+    const data = (await (await call('/api/catalog')).json()) as any;
+    expect(data.licenseTerms).toBe(terms);
+    expect(terms).toContain('## Shared License Terms');
+    expect(terms).toContain('## Personal Use Tier');
+    expect(terms).toContain('## Commercial Use Tier');
+    expect(data.works[0].long_description).toBe('Still shown');
+    expect(data.works[0]).not.toHaveProperty('terms');
+    const { metadata } = await import('../src/worker/catalog');
+    for (const kind of ['listing', 'collection'] as const) {
+      expect(metadata(data, { kind, id: '1' } as any).license_terms).toBe(origin + '/terms');
+    }
+    const raw = await call('/terms.md');
+    expect(raw.status).toBe(200);
+    expect(raw.headers.get('Content-Type')).toBe('text/plain; charset=utf-8');
+    expect(raw.headers.get('Cache-Control')).toBe('no-store');
+    expect(await raw.text()).toBe(terms);
+    const head = await worker.fetch(new Request(origin + '/terms.md', { method: 'HEAD' }), live);
+    expect(head.status).toBe(200);
+    expect(await head.text()).toBe('');
+    const page = await worker.fetch(request('/terms'), {
+      ...live,
+      ASSETS: {
+        fetch: async () => new Response('<html><head></head><body>Storefront</body></html>'),
+      } as unknown as Fetcher,
+    });
+    expect(page.status).toBe(200);
+    expect(page.headers.get('Cache-Control')).toBe('private, no-store');
+    const old = await call('/license-terms');
+    expect(old.status).toBe(308);
+    expect(old.headers.get('Location')).toBe('/terms');
+  });
+  it('has no Inventory write endpoint', async () => {
+    const { cookie } = await signIn('admin');
+    expect(
+      (
+        await call(
+          '/private-stockroom/api/license-terms',
+          {
+            personal: 'Replacement terms',
+            commercial: 'Replacement terms',
+          },
+          cookie,
+        )
+      ).status,
+    ).toBe(404);
   });
 });

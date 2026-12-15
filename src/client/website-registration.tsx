@@ -7,6 +7,7 @@ export interface WebsiteRegistrationStatus {
 export function WebsiteRegistration({
   website,
   syncComplete,
+  locked = false,
   busy,
   origin,
   websiteId,
@@ -14,6 +15,7 @@ export function WebsiteRegistration({
 }: {
   website?: WebsiteRegistrationStatus;
   syncComplete: boolean;
+  locked?: boolean;
   busy: boolean;
   origin: string;
   websiteId: string;
@@ -21,15 +23,17 @@ export function WebsiteRegistration({
 }) {
   const registered = Boolean(website?.registered);
   const conflict = Boolean(website?.url && website.url !== origin);
-  const canRegister = Boolean(website && syncComplete && !registered && !conflict);
+  const canRegister = Boolean(!locked && website && syncComplete && !registered && !conflict);
   return (
     <section className="setup-card" aria-labelledby="website-registration-heading">
       <p className="eyebrow">
-        {registered
-          ? 'WEBSITE REGISTERED'
-          : !website || !syncComplete
-            ? 'CHECKING REGISTRATION'
-            : 'REQUIRED BEFORE PUBLISHING'}
+        {locked
+          ? 'REGISTRATION LOCKED'
+          : registered
+            ? 'WEBSITE REGISTERED'
+            : !website || !syncComplete
+              ? 'CHECKING REGISTRATION'
+              : 'REQUIRED BEFORE PUBLISHING'}
       </p>
       <h2 id="website-registration-heading">Website registration</h2>
       <p role="status">
@@ -50,10 +54,14 @@ export function WebsiteRegistration({
             ) : (
               'Website registration confirmed.'
             )}{' '}
-            {syncComplete
-              ? 'You can publish works and collections.'
-              : 'Checking the latest chain history before publishing.'}
+            {locked
+              ? 'Website updates are disabled.'
+              : syncComplete
+                ? 'You can publish works and collections.'
+                : 'Checking the latest chain history before publishing.'}
           </>
+        ) : locked ? (
+          'Website registration is disabled.'
         ) : !website || !syncComplete ? (
           'Checking confirmed website registration. Publishing stays locked until chain sync finishes.'
         ) : conflict ? (
@@ -70,7 +78,7 @@ export function WebsiteRegistration({
           Register this website in wallet ↗
         </button>
       )}
-      {!registered && (
+      {!locked && !registered && (
         <p className="fine">
           Register once for this website. Website registration is separate from your artist name. A
           listing’s website ID becomes fixed when published.

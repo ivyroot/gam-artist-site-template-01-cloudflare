@@ -1298,3 +1298,35 @@ legend {
 .promo-library {
   min-width: 0;
 }
+
+.license-document {
+  overflow-wrap: anywhere;
+}
+
+.license-document {
+  max-width: 75ch;
+}
+
+.license-document li {
+  margin-bottom: 0.75em;
+}
+
+#license-terms summary {
+  cursor: pointer;
+}
+
+.setup-card.emergency {
+  border-left: 4px solid #9b321c;
+  overflow-wrap: anywhere;
+}
+.emergency summary {
+  color: #862d1a;
+}
+.emergency input {
+  max-width: 22rem;
+}
+.emergency button {
+  margin-top: 1rem;
+  background: #862d1a;
+  color: white;
+}

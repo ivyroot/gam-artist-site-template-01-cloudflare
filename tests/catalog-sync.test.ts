@@ -1,3 +1,4 @@
+import termsMigration from '../migrations/0004_site_license_terms.sql?raw';
 import promoMigration from '../migrations/0003_promo_files.sql?raw';
 import { beforeEach, expect, it, vi } from 'vitest';
 import { env } from 'cloudflare:test';
@@ -32,20 +33,22 @@ function event(
   payload: any = { artist, website_id: '0', url: settings.origin },
 ) {
   const fields =
-    tag === 'website_set'
-      ? [field('address', 'artist'), field('nat', 'website_id'), field('string', 'url')]
-      : [
-          field('address', 'artist'),
-          field('nat', 'listing_id'),
-          field('bytes', 'title'),
-          field('bytes', 'description'),
-          field('bytes', 'item_type'),
-          field('mutez', 'personal_price'),
-          field('mutez', 'commercial_price'),
-          field('nat', 'website_id'),
-          field('bool', 'active'),
-          field('bytes', 'file_hash'),
-        ];
+    tag === 'emergency_braked'
+      ? [field('address', 'artist'), field('timestamp', 'timestamp')]
+      : tag === 'website_set'
+        ? [field('address', 'artist'), field('nat', 'website_id'), field('string', 'url')]
+        : [
+            field('address', 'artist'),
+            field('nat', 'listing_id'),
+            field('bytes', 'title'),
+            field('bytes', 'description'),
+            field('bytes', 'item_type'),
+            field('mutez', 'personal_price'),
+            field('mutez', 'commercial_price'),
+            field('nat', 'website_id'),
+            field('bool', 'active'),
+            field('bytes', 'file_hash'),
+          ];
   const type = { prim: 'pair', args: fields };
   return {
     kind: 'event',
@@ -89,6 +92,7 @@ function rpc(input: RequestInfo | URL) {
   calls.push(url);
   if (url.endsWith('/chain_id')) return Response.json('NetTest');
   if (url.endsWith('/head/header')) return Response.json({ level: head, hash: `B${head}` });
+  if (url.endsWith('/run_script_view')) return Response.json({ data: { prim: 'False' } });
   const match = url.match(/\/blocks\/(B?\d+)(\/hash)?(?:\?.*)?$/);
   if (match) {
     const level = Number(match[1].replace('B', ''));
@@ -107,6 +111,7 @@ beforeEach(async () => {
   await live.DB.exec(initial);
   await live.DB.exec(migration);
   await live.DB.exec(promoMigration);
+  await live.DB.exec(termsMigration);
   await live.DB.batch(
     [
       'work_promo_files',
@@ -188,7 +193,6 @@ it('scans empty blocks, resumes without duplicates and uses the same normalized 
       order: undefined,
       replaces: undefined,
       replaced_by: undefined,
-      terms: undefined,
       tags: undefined,
       file_summary: undefined,
     })),
@@ -537,4 +541,81 @@ it('retains the recorded website registration date while newer chain history is 
     url: settings.origin,
     registeredAt: '2026-11-19T04:23:07.000Z',
   });
+});
+
+it('ingests only confirmed brakes for this artist across websites and blocks all preparation', async () => {
+  const { call, cookie, address } = await artistSession();
+  const brake = (who: string) =>
+    event('emergency_braked', { artist: who, timestamp: '1767225600' });
+  blocks.set(
+    2,
+    block(2, [brake(artist), { ...brake(address), result: { status: 'backtracked' } }]),
+  );
+  blocks.set(7, block(7, [brake(address), brake(address)]));
+  await sync(live);
+  expect((await catalog(live)).braked).toBe(false);
+  head = 9;
+  await sync(live);
+  setConfig({ websiteId: '9' });
+  expect((await catalog(live)).braked).toBe(true);
+  for (const action of ['name', 'website', 'work']) {
+    const r = await call(`/test-stockroom/api/prepare/${action}`, {}, cookie);
+    expect(r.status).toBe(409);
+    expect(await r.json()).toMatchObject({ error: expect.stringContaining('permanently retired') });
+  }
+  setConfig({ artist });
+  expect((await catalog(live)).braked).toBe(false);
+});
+
+it('checks the confirmed view during catch-up and leaves status unknown on a missing view', async () => {
+  const { address, call, cookie } = await artistSession();
+  let malformed = false;
+  const inputs: any[] = [];
+  vi.mocked(fetch).mockImplementation(async (input, init) => {
+    if (!String(input).endsWith('/run_script_view')) return rpc(input);
+    inputs.push([String(input), JSON.parse(String(init?.body))]);
+    return Response.json({ data: { prim: malformed ? 'Unit' : 'True' } });
+  });
+  const data = await catalog(live);
+  expect(data.sync.complete).toBe(false);
+  expect(data.braked).toBe(true);
+  expect(inputs[0][0]).toContain('/blocks/6/');
+  expect(inputs[0][1]).toMatchObject({
+    contract: settings.contract,
+    view: 'is_braked',
+    input: { string: address },
+  });
+  malformed = true;
+  expect((await catalog(live)).braked).toBeNull();
+  expect((await call('/test-stockroom/api/prepare/name', { name: 'A' }, cookie)).status).toBe(503);
+});
+
+it('retains a confirmed TzKT brake through partial history and clears it on rebuild', async () => {
+  setConfig({ catalogSource: 'tzkt', indexer: 'https://indexer.example' });
+  let retired = true;
+  vi.mocked(fetch).mockImplementation(async (input) => {
+    const url = String(input);
+    if (url.endsWith('/v1/head')) return Response.json({ level: head, chainId: 'NetTest' });
+    if (url.includes('/v1/contracts/events'))
+      return Response.json(
+        retired
+          ? [
+              {
+                id: 5,
+                level: 4,
+                tag: 'emergency_braked',
+                payload: { artist, timestamp: '2026-01-01T00:00:00Z' },
+              },
+            ]
+          : [],
+      );
+    return rpc(input);
+  });
+  await sync(live);
+  await live.DB.prepare('UPDATE catalog_state SET complete=0').run();
+  expect((await catalog(live)).braked).toBe(true);
+  retired = false;
+  blocks.set(6, { ...block(6), hash: 'B6006' });
+  await sync(live);
+  expect((await catalog(live)).braked).toBe(false);
 });

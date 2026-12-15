@@ -1,3 +1,4 @@
+import { SiteLicenseTerms, LicenseText } from './license-terms';
 import { DownloadProblem } from './download-problem';
 import { WebsiteRegistration } from './website-registration';
 import { PromoGallery, PromoLibrary } from './promos';
@@ -5,11 +6,13 @@ import React, { useEffect, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { ApiError, api, inventoryApi, uploadOriginal } from './api';
 import { login, disconnect, send } from './wallet';
-import { purchase, review } from '../chain/parameters';
+import { EmergencyBrake, saleStatus } from './emergency-brake';
+import { emergencyBrake, purchase, review } from '../chain/parameters';
 import { mutez, short, tez, type Catalog, type Work, type Kind, type Tier } from '../shared/model';
 import './style.css';
 const href = (w: Work) => `/${w.kind}/${w.id}`;
 const initial: Catalog = {
+  braked: null,
   config: {
     name: 'An independent artist',
     tagline: 'Enjoy Displaying Art',
@@ -45,14 +48,24 @@ function App() {
     reload().catch((e) => setError(e.message));
   }, []);
   useEffect(() => {
-    if (!data.config.mode?.startsWith('local-')) return;
-    const timer = setInterval(() => {
-      api<Catalog>('/api/catalog')
-        .then(setData)
-        .catch(() => {});
-    }, 10000);
-    return () => clearInterval(timer);
-  }, [data.config.mode]);
+    const local = data.config.mode?.startsWith('local-');
+    if (!local && (!data.config.ready || data.braked === true)) return;
+    let cancelled = false;
+    const timer = setInterval(
+      () => {
+        api<Catalog>('/api/catalog')
+          .then((next) => {
+            if (!cancelled) setData(next);
+          })
+          .catch(() => {});
+      },
+      local ? 10000 : 60000,
+    );
+    return () => {
+      cancelled = true;
+      clearInterval(timer);
+    };
+  }, [data.config.mode, data.config.ready, data.braked]);
   const act = async (fn: () => Promise<unknown>) => {
     setBusy(true);
     setError('');
@@ -143,6 +156,11 @@ function App() {
           </span>
         </div>
       )}
+      {data.config.ready && data.braked !== false && (
+        <div className="setup-banner" role="status">
+          {saleStatus(data.braked)} <a href="/library">Your library ↗</a>
+        </div>
+      )}
       {(error || notice) && (
         <div role={error ? 'alert' : 'status'} className={`message ${error ? 'error' : ''}`}>
           {error || notice}
@@ -160,6 +178,8 @@ function App() {
       <main>
         {isInventoryPage ? (
           <Inventory {...{ data, user, busy, act, reload, signIn, setNotice }} />
+        ) : path === '/terms' ? (
+          <SiteLicenseTerms terms={data.licenseTerms} />
         ) : path === '/library' ? (
           <Library {...{ data, user, busy, signIn, act }} />
         ) : dm ? (
@@ -197,6 +217,8 @@ function App() {
           Owned by the artist. Displayed by you.
           <br />
           <small>Display licenses on Tezos · Downloads delivered here.</small>
+          <br />
+          <a href="/terms">Personal and commercial use terms</a>
         </div>
       </footer>
     </>
@@ -254,7 +276,7 @@ function Home({ data }: { data: Catalog }) {
         {visible.length ? (
           <div className="grid">
             {visible.map((w, i) => (
-              <Card key={w.id} work={w} index={i} />
+              <Card braked={data.braked} key={w.id} work={w} index={i} />
             ))}
           </div>
         ) : (
@@ -276,16 +298,22 @@ function Home({ data }: { data: Catalog }) {
       </section>
       <section className="collection-section" id="collections">
         <div>
-          <p className="eyebrow">A BODY OF WORK, STILL GROWING</p>
+          <p className="eyebrow">{data.braked ? 'COLLECTIONS' : 'A BODY OF WORK, STILL GROWING'}</p>
           <h2>
             One collection.
             <br />
             More to discover.
           </h2>
           <p>
-            Acquire a collection of works in one purchase. A collection is a set of artworks chosen
-            by the artist and covered by one display license. As the artist adds to it, your
-            collection grows too.
+            {data.braked ? (
+              'These collections are closed. Existing licenses cover the works included when the artist retired.'
+            ) : (
+              <>
+                Acquire a collection of works in one purchase. A collection is a set of artworks
+                chosen by the artist and covered by one display license. As the artist adds to it,
+                your collection grows too.
+              </>
+            )}
           </p>
         </div>
         <div className="collection-list">
@@ -295,7 +323,12 @@ function Home({ data }: { data: Catalog }) {
                 <span>
                   <strong>{w.title}</strong>
                   <small>
-                    {w.members?.length ?? 0} works · {w.active ? 'Open collection' : 'Sale closed'}
+                    {w.members?.length ?? 0} works ·{' '}
+                    {data.braked === null
+                      ? 'Status unavailable'
+                      : w.active && !data.braked
+                        ? 'Open collection'
+                        : 'Sale closed'}
                   </small>
                 </span>
                 <span>↗</span>
@@ -341,7 +374,15 @@ function Home({ data }: { data: Catalog }) {
     </>
   );
 }
-function Card({ work: w, index = 0 }: { work: Work; index?: number }) {
+function Card({
+  work: w,
+  index = 0,
+  braked,
+}: {
+  work: Work;
+  index?: number;
+  braked: Catalog['braked'];
+}) {
   const price = BigInt(w.personal_price) > 0n ? w.personal_price : w.commercial_price;
   return (
     <a className="card" href={href(w)}>
@@ -355,7 +396,13 @@ function Card({ work: w, index = 0 }: { work: Work; index?: number }) {
       </div>
       <div className="card-meta">
         <span>{w.item_type ?? 'Collection'}</span>
-        <span>{w.active ? 'Available' : 'Sale closed'}</span>
+        <span>
+          {braked === null
+            ? 'Status unavailable'
+            : w.active && !braked
+              ? 'Available'
+              : 'Sale closed'}
+        </span>
       </div>
       <div className="card-title">
         <h3>{w.title}</h3>
@@ -378,6 +425,10 @@ function Detail({ work: w, data, user, busy, act, signIn, setNotice }: Common & 
     [quantity, setQuantity] = useState('1'),
     [rating, setRating] = useState(''),
     [comment, setComment] = useState('');
+  const [acceptedTerms, setAcceptedTerms] = useState('');
+  const terms = data.licenseTerms ?? '';
+  const termsKey = JSON.stringify([w?.kind, w?.id, tier, terms]);
+  const termsAccepted = Boolean(terms.trim() && acceptedTerms === termsKey);
   const [ownership, setOwnership] = useState<{
     key: string;
     access: boolean;
@@ -433,7 +484,7 @@ function Detail({ work: w, data, user, busy, act, signIn, setNotice }: Common & 
         <div>
           <p className="eyebrow">
             {w.kind === 'collection'
-              ? `${w.members?.length ?? 0} WORKS · GROWING COLLECTION`
+              ? `${w.members?.length ?? 0} WORKS · ${data.braked ? 'CLOSED COLLECTION' : 'GROWING COLLECTION'}`
               : (w.item_type ?? 'ORIGINAL WORK')}
           </p>
           <h1>{w.title}</h1>
@@ -470,11 +521,15 @@ function Detail({ work: w, data, user, busy, act, signIn, setNotice }: Common & 
           )}
           <details
             className="purchase-options"
-            open={!hasAccess}
+            open={!hasAccess && data.braked === false}
             key={`${ownershipKey}:${hasAccess}`}
           >
             <summary>
-              {hasAccess ? 'Buy additional display licenses' : 'Purchase a display license'}
+              {data.braked !== false
+                ? 'License terms and prices · checkout closed'
+                : hasAccess
+                  ? 'Buy additional display licenses'
+                  : 'Purchase a display license'}
             </summary>
             <div className="license-tabs">
               <button
@@ -490,12 +545,32 @@ function Detail({ work: w, data, user, busy, act, signIn, setNotice }: Common & 
                 Commercial display
               </button>
             </div>
-            <p className="muted" id="license-terms">
-              {tier === 'personal'
-                ? 'For personal display in your own space.'
-                : 'For commercial display. Review the artist’s terms before purchase.'}
-            </p>
-            {w.terms && <p>{w.terms}</p>}
+            <div id="license-terms">
+              <h3>{tier === 'personal' ? 'Personal' : 'Commercial'} use terms</h3>
+              <p>
+                The Shared License Terms and the {tier === 'personal' ? 'Personal' : 'Commercial'}{' '}
+                Use Tier apply to this purchase.
+              </p>
+              <details>
+                <summary>Read the full display license</summary>
+                <LicenseText terms={terms} />
+              </details>
+              <p className="fine">
+                <a href="/terms" target="_blank" rel="noreferrer">
+                  Open the display license in a new tab
+                </a>
+              </p>
+              {terms.trim() && (
+                <label className="check">
+                  <input
+                    type="checkbox"
+                    checked={termsAccepted}
+                    onChange={(e) => setAcceptedTerms(e.target.checked ? termsKey : '')}
+                  />
+                  I agree to the Shared License Terms and the {tier} Use Tier for this purchase.
+                </label>
+              )}
+            </div>
             <div className="purchase-row">
               <strong>
                 {tez(price)} ꜩ <small>per license</small>
@@ -514,9 +589,26 @@ function Detail({ work: w, data, user, busy, act, signIn, setNotice }: Common & 
             </div>
             <button
               className="primary full"
-              disabled={busy || !data.config.ready || !w.active || BigInt(price) === 0n}
+              disabled={
+                busy ||
+                data.braked !== false ||
+                !data.config.ready ||
+                !w.active ||
+                BigInt(price) === 0n ||
+                !termsAccepted
+              }
               onClick={() =>
                 act(async () => {
+                  if (!termsAccepted) throw new Error('Review and accept the use terms first.');
+                  const current = await api<Catalog>('/api/catalog');
+                  if (current.braked !== false) throw new Error(saleStatus(current.braked));
+                  if (current.licenseTerms !== terms) {
+                    setAcceptedTerms('');
+                    location.reload();
+                    throw new Error(
+                      'The use terms have changed. Review them again before purchasing.',
+                    );
+                  }
                   await send(
                     data.config,
                     [purchase(data.config.artist, w.kind, w.id, tier, quantity, price)],
@@ -530,20 +622,22 @@ function Detail({ work: w, data, user, busy, act, signIn, setNotice }: Common & 
                 })
               }
             >
-              {!w.active
-                ? 'Sale closed'
-                : BigInt(price) === 0n
-                  ? 'This tier is unavailable'
-                  : hasAccess
-                    ? 'Purchase additional licenses ↗'
-                    : 'Purchase this ' + w.kind + ' ↗'}
+              {data.braked === null
+                ? 'Checkout unavailable'
+                : data.braked || !w.active
+                  ? 'Sale closed'
+                  : BigInt(price) === 0n
+                    ? 'This tier is unavailable'
+                    : hasAccess
+                      ? 'Purchase additional licenses ↗'
+                      : 'Purchase this ' + w.kind + ' ↗'}
             </button>
             <p className="fine">
               Wallet fees are additional. A non-transferable display license and download. No
               edition limit. Repeat purchases are charged in full.
             </p>
           </details>
-          {!w.active && collections.length > 0 && (
+          {data.braked === false && !w.active && collections.length > 0 && (
             <p>
               Available in{' '}
               {collections.map((c) => (
@@ -563,8 +657,9 @@ function Detail({ work: w, data, user, busy, act, signIn, setNotice }: Common & 
           )}
           {w.kind === 'collection' && (
             <p className="fine">
-              Includes works added later. Contents can change; download access follows current
-              membership.
+              {data.braked
+                ? 'Collection membership is permanently frozen.'
+                : 'Includes works added later. Download access follows current membership.'}
             </p>
           )}
           {w.file_hash && (
@@ -592,7 +687,7 @@ function Detail({ work: w, data, user, busy, act, signIn, setNotice }: Common & 
               .map((id) => data.works.find((x) => x.kind === 'listing' && x.id === id))
               .filter((x): x is Work => !!x)
               .map((x, i) => (
-                <Card key={x.id} work={x} index={i} />
+                <Card braked={data.braked} key={x.id} work={x} index={i} />
               ))}
           </div>
         </section>
@@ -725,7 +820,7 @@ function Library({ data, user, busy, signIn, act }: Omit<Common, 'setNotice'>) {
           <div className="grid">
             {entries.map((w, i) => (
               <div key={`${w.kind}:${w.id}`}>
-                <Card work={w} index={i} />
+                <Card braked={data.braked} work={w} index={i} />
                 <a
                   className="button secondary full"
                   href={`/download/${w.kind === 'collection' ? 'collection/' : ''}${w.id}`}
@@ -958,7 +1053,7 @@ function Inventory({
         if (!cancelled) setStatus(next);
         // A fresh Inventory page already shows a new form. Give that form an ID too,
         // preserving anything typed or selected while its chain status was loading.
-        if (!cancelled && !selectedWork && !w.id && data.sync.complete) {
+        if (!cancelled && !selectedWork && !w.id && data.sync.complete && data.braked === false) {
           const { id } = await api<{ id: string }>(inventoryApi('next-id'), { kind: w.kind });
           if (!cancelled)
             setW((current) =>
@@ -977,9 +1072,10 @@ function Inventory({
     return () => {
       cancelled = true;
     };
-  }, [user.role, data.sync.updated, data.sync.complete]);
+  }, [user.role, data.sync.updated, data.sync.complete, data.braked]);
   const websiteRegistered = Boolean(status?.website?.registered);
-  const publicationReady = Boolean(data.sync.complete && websiteRegistered);
+  const locked = data.braked !== false;
+  const publicationReady = !locked && data.sync.complete && websiteRegistered;
   const change = (field: keyof Work, value: unknown) => setW((old) => ({ ...old, [field]: value }));
   return (
     <section className="page admin">
@@ -1046,22 +1142,37 @@ function Inventory({
             {data.sync.complete ? ' · Caught up to confirmed history' : ' · Catching up'}
             {data.sync.error && ` · ${data.sync.error}`}
           </p>
+          <EmergencyBrake
+            key={JSON.stringify([data.config.chainId, data.config.contract, data.config.artist])}
+            data={data}
+            busy={busy}
+            activate={() =>
+              act(async () => {
+                const hash = await send(data.config, [emergencyBrake()], setNotice, 'brake');
+                setNotice(
+                  `Emergency Brake transaction applied (${hash}). Checking the confirmed marker…`,
+                );
+                await reload();
+                setNotice(`Emergency Brake transaction applied (${hash}).`);
+              })
+            }
+          />
           <details className="setup-card">
             <summary>Artist profile · display name</summary>
             <p>
-              Your on-chain artist name belongs to your wallet across its websites. Update it any
-              time; it does not rename this website or change its storefront heading.
+              Your on-chain artist name belongs to your wallet across its websites. It is editable
+              until retirement and does not change the storefront heading.
             </p>
             <label>
               Artist display name
               <input value={name} onChange={(e) => setName(e.target.value)} />
             </label>
             <button
-              disabled={busy || !name.trim()}
+              disabled={busy || locked || !name.trim()}
               onClick={() =>
                 act(async () => {
                   const r = await api(inventoryApi('prepare/name'), { name });
-                  await send(data.config, r.transactions, setNotice, true);
+                  await send(data.config, r.transactions, setNotice, 'publish');
                   await reload();
                   setNotice('Artist display name updated on-chain.');
                 })
@@ -1072,6 +1183,7 @@ function Inventory({
           </details>
           <WebsiteRegistration
             website={status?.website}
+            locked={locked}
             syncComplete={Boolean(data.sync.complete)}
             busy={busy}
             origin={data.config.origin}
@@ -1081,7 +1193,7 @@ function Inventory({
                 const r = await api(inventoryApi('prepare/website'), {
                   websiteId: data.config.websiteId,
                 });
-                await send(data.config, r.transactions, setNotice, true);
+                await send(data.config, r.transactions, setNotice, 'publish');
                 await api(inventoryApi('sync'), {});
                 await refresh();
                 setNotice(
@@ -1094,12 +1206,16 @@ function Inventory({
           <div className="admin-layout">
             <aside>
               <h3>Your catalog</h3>
-              <button className="secondary full" disabled={busy} onClick={() => newWork('listing')}>
+              <button
+                className="secondary full"
+                disabled={busy || locked}
+                onClick={() => newWork('listing')}
+              >
                 + New work
               </button>
               <button
                 className="secondary full"
-                disabled={busy}
+                disabled={busy || locked}
                 onClick={() => newWork('collection')}
               >
                 + New collection
@@ -1136,6 +1252,10 @@ function Inventory({
                 e.preventDefault();
                 setPublishError('');
                 setPublishProgress('');
+                if (locked) {
+                  setPublishError(saleStatus(data.braked));
+                  return;
+                }
                 if (!w.id) {
                   setPublishError('Choose + New work or + New collection first to assign an ID.');
                   return;
@@ -1181,7 +1301,7 @@ function Inventory({
                         setPublishProgress(message);
                         setNotice(message);
                       },
-                      true,
+                      'publish',
                     );
                     await refresh();
                     setSelectedWork(`${w.kind}:${w.id}`);
@@ -1395,10 +1515,9 @@ function Inventory({
                 </fieldset>
               )}
               <PromoLibrary key={`${w.kind}:${w.id}`} work={w} onChange={reload} />
-              <label>
-                License terms / display conditions
-                <textarea value={w.terms ?? ''} onChange={(e) => change('terms', e.target.value)} />
-              </label>
+              <p className="fine">
+                The display license at /terms applies across all artworks and collections.
+              </p>
               <label>
                 File summary
                 <input
@@ -1457,20 +1576,23 @@ function Inventory({
                 type="submit"
                 aria-describedby="publish-requirement"
               >
-                {!data.sync.complete
-                  ? 'Publishing locked · checking chain history'
-                  : !websiteRegistered
-                    ? 'Publishing locked · register website first'
-                    : !w.id
-                      ? 'Assigning next ID…'
-                      : busy
-                        ? 'Working…'
-                        : selectedWork
-                          ? 'Review & save changes in wallet ↗'
-                          : 'Review & publish in wallet ↗'}
+                {locked
+                  ? 'Publishing locked · Emergency Brake'
+                  : !data.sync.complete
+                    ? 'Publishing locked · checking chain history'
+                    : !websiteRegistered
+                      ? 'Publishing locked · register website first'
+                      : !w.id
+                        ? 'Assigning next ID…'
+                        : busy
+                          ? 'Working…'
+                          : selectedWork
+                            ? 'Review & save changes in wallet ↗'
+                            : 'Review & publish in wallet ↗'}
               </button>
               <p className="fine" id="publish-requirement">
-                {!websiteRegistered &&
+                {!locked &&
+                  !websiteRegistered &&
                   'Website registration must be confirmed before publishing. You can prepare files and details now. '}
                 On-chain writes require wallet approval and network fees. Public pages update after
                 confirmed events are indexed.

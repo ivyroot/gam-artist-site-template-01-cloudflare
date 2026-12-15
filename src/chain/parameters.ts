@@ -24,6 +24,7 @@ const tx = (entrypoint: string, value: Micheline, amount = '0'): Transaction => 
   value,
   amount,
 });
+export const emergencyBrake = () => tx('emergency_brake', { prim: 'Unit' });
 export const setName = (name: string) => tx('set_name', bytes(name));
 export const setWebsite = (id: string, url: string) => tx('set_website', pair(int(id), str(url)));
 export const setItem = (cid: string, lid: string, included: boolean) =>

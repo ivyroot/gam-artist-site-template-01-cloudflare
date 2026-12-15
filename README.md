@@ -2,7 +2,7 @@
 
 An artist-owned storefront and Tezos DApp, built for Cloudflare Workers with Static Assets, D1, and private R2 storage. Each deployment serves one artist and the shared GAM contract. The artist receives purchases directly; this template never stores wallet keys.
 
-**Status:** first implementation, built and tested locally, including five live integration tests against the existing GAM contract on the running TezBox. Artist and canonical network settings are intentionally blank. All contract addresses and chain IDs, including local-dev, are intentionally blank in the example; supply your own sandbox identity in the ignored working file. No Cloudflare deployment is bundled. Finish browser-wallet and fresh-account deployment checks in [deployment](docs/deployment.md) before selling work.
+**Compatibility** — Use a GAM contract with the Emergency Brake ABI. The earlier live TezBox results predate this change. Artist and canonical network settings are intentionally blank. All contract addresses and chain IDs, including local-dev, are intentionally blank in the example; supply your own sandbox identity in the ignored working file. No Cloudflare deployment is bundled. Finish browser-wallet and fresh-account deployment checks in [deployment](docs/deployment.md) before selling work.
 
 ## Run locally
 
@@ -31,6 +31,7 @@ The sample artworks have high-resolution JPEG originals for delivery and smaller
 ## What is implemented
 
 - Responsive catalog, artwork and collection pages, license prices, quantities, reviews, and a wallet-linked library.
+- Static display license at `/terms`, with shared terms and personal/commercial tiers acknowledged before purchase. Edit the plain-text Markdown source in `public/terms.md` and rebuild/redeploy; `/terms.md` provides the identical text for download. GAM records the license purchase without the terms text or an acceptance receipt.
 - All eight canonical public/metadata/download routes from the GAM whitepaper, plus artist admin and buyer APIs.
 - Wallet transactions using the actual GAM parameter layout, integer mutez arithmetic, and UTF-8 bytes.
 - One-time signed wallet challenges, host-only signed session cookies, role checks, origin checks, rate limits, and logout revocation.
@@ -38,6 +39,21 @@ The sample artworks have high-resolution JPEG originals for delivery and smaller
 - Direct-license or current-collection-license checks through RPC views before private downloads; original file streaming and verification commands.
 - Configurable TzKT or direct-RPC event ingestion with checkpoints, a sync lock, replay/rebuild on detected reorganization, deployed five-minute scheduling, and automatic local development sync.
 - Local Workers runtime tests, generated binding types, and explicit local and Cloudflare modes with separate testnet/mainnet resources.
+
+## Emergency Brake
+
+In Inventory, sign in as the configured artist and open **Emergency Brake**.
+Check the full artist, contract and network, read the consequences, type
+`RETIRE` and approve the single zero-tez wallet transaction. No registration,
+upload, draft or completed catalog sync is required. Never enter a private key.
+For a reversible closure, turn off the sale on the work or collection instead.
+
+**Permanent across every website for this address on this contract.** Anyone
+controlling the address can do this, including a thief. Sales stop and the name,
+URLs, listings, collections and membership freeze. The brake cannot undo prior
+damage. Buyers keep their licenses, reviews and downloads at the original
+identity. Keep that site running. See [incident response](docs/operations.md#emergency-brake)
+for confirmation, recovery limits and legacy contracts.
 
 ## Configure an artist
 
@@ -84,7 +100,13 @@ npm run build           # cf + Vite: Worker bundle and public assets
 npm run deploy:dry-run -- cloudflare-testnet  # validate deployment output without uploading
 ```
 
-The compiled contract parameter snapshot in `src/chain/parameter-schema.json` comes from the sibling `contracts/gam/out/gam.tz`. Tests validate all seven transaction builders against it. Contract origination, proving, and auditing remain in the contract repository; this template does not deploy contracts.
+The compiled contract parameter snapshot in `src/chain/parameter-schema.json` comes from the sibling `contracts/gam/out/gam.tz`. Tests validate all eight transaction builders against it. Contract origination, proving, and auditing remain in the contract repository; this template does not deploy contracts.
+
+## Editing the display license
+
+`public/terms.md` is the single source for the public `/terms` page, checkout, and the `/terms.md` plain-text download. Edit it directly or with AI, then rebuild and deploy. Keep one paragraph per line and avoid automatic wrapping so legal changes stay easy to review. Headings, paragraphs, bullet lists, and bold text are supported; HTML is displayed as text.
+
+Review changes with `git diff --word-diff -- public/terms.md`. Commit and retain each published version so you can recover the terms used for earlier sales. Existing D1 terms and legacy per-artwork wording are ignored. Checkout rechecks the complete document before opening the wallet; GAM does not store its text, a terms hash, or an acceptance receipt.
 
 ## Intentional first-version boundaries
 

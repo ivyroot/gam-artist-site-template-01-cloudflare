@@ -14,7 +14,7 @@ Cloudflare configuration declares the Worker, assets, D1, two R2 buckets, sessio
 
 ## Trust and data
 
-The chain owns canonical titles, prices, activity flags, file hashes, website references, licenses, membership, and reviews. The selected TzKT or RPC event reader supplies enumeration; the site stores ordered events and reconstructs its artist/website's catalog. D1 metadata adds long text, terms, tags, replacement links, and display order. Promotional images have independent `promo_files` records and ordered `work_promo_files` associations; their bytes live in the public R2 bucket. Neither public metadata nor a session grants a license.
+The chain owns canonical titles, prices, activity flags, file hashes, website references, licenses, membership, and reviews. The selected TzKT or RPC event reader supplies enumeration; the site stores ordered events and reconstructs its artist/website's catalog. D1 metadata adds long text, tags, replacement links, and display order. The display license is bundled from the plain-text Markdown file `public/terms.md`, shared by every artwork and collection, and linked from public metadata at `/terms`. The public page, checkout, and `/terms.md` download use this same source. Checkout requires acknowledgment of the shared terms and selected tier and rechecks the complete document before opening the wallet. GAM stores the purchased tier and quantity, not the terms text or this browser acknowledgment. Wording changes require rebuilding and deploying; retain published versions in version control for earlier sales. Legacy `site_license_terms` rows are ignored, and the Inventory terms editor and write endpoint have been removed. Promotional images have independent `promo_files` records and ordered `work_promo_files` associations; their bytes live in the public R2 bucket. Neither public metadata nor a session grants a license.
 
 Each private request checks the configured RPC chain ID, reads a block level, and uses GAM views at that level. A listing license is sufficient; otherwise an owned collection must currently contain the work. The local membership mirror supplies candidates only. If it is missing a recent addition, access can be temporarily delayed; stale entries cannot grant removed membership. RPC unavailability returns a retryable error instead of serving a file.
 
@@ -23,6 +23,23 @@ Catalog synchronization is source-aware. TzKT reads up to five 200-event pages; 
 A renewable D1 lease serializes scheduled/manual syncs. Checkpoint hashes and parent continuity detect reorganizations. Rebuilds clear only chain-derived events/provenance, preserving originals and metadata. `catalog_state` binds cursors to chain, contract, artist, source, start block and TzKT endpoint; switching identities rebuilds history. The first migrated TzKT run adopts existing cursors. Inventory preparation refuses incomplete catch-up. Catalog presentation trusts the selected source; delivery still verifies live chain views.
 
 Deployed Workers retain five-minute scheduled sync. A Vite development plugin invokes the local runtime’s scheduled handler serially after server startup, continuing local simulated RPC catch-up after a 100 ms pause and returning to ten-second polling once caught up or on error; it uses the pinned Cloudflare Local Explorer API and exposes no application sync endpoint. Its timer stops with the server. Local storefronts refresh catalog data every ten seconds. Source errors appear in Inventory status and Worker logs. See [catalog sources](catalog-sources.md).
+
+## Retirement and delivery
+
+The Worker returns `braked` in the catalog and public index. It uses the confirmed
+`emergency_braked` event for this chain, contract and artist across all website
+IDs. RPC and TzKT share the event table and its rebuild rules. Repeated events
+are harmless. Absent an event, it queries `is_braked` at RPC head minus two,
+including during catch-up and when the start level could omit the event. A
+missing or malformed view yields `null`, never a claim that sales are open.
+
+A confirmed marker or unknown status disables checkout and publishing. The
+Worker checks artist transaction preparation and checkout refreshes status
+before requesting a signature. The browser sends retirement separately with
+wallet and session address checks. Only the on-chain guard is authoritative.
+The mirror retains original `active` flags, membership and reviews. Entitlement
+still comes from `has_license` and `in_collection` without consulting sale
+availability. Site operators must maintain the old address’s delivery service.
 
 ## Inventory routing
 

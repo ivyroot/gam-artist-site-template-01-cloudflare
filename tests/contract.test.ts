@@ -123,7 +123,7 @@ describe('event reconstruction', () => {
 
 import parameterSchema from '../src/chain/parameter-schema.json';
 import { assertDataValid, type MichelsonType, type MichelsonData } from '@taquito/michel-codec';
-import { setName, setWebsite } from '../src/chain/parameters';
+import { emergencyBrake, setName, setWebsite } from '../src/chain/parameters';
 describe('compiled contract ABI snapshot', () => {
   const entries = new Map<string, MichelsonType>();
   function walk(t: any) {
@@ -135,6 +135,7 @@ describe('compiled contract ABI snapshot', () => {
   it('typechecks every supported entrypoint against the compiled GAM parameter type', () => {
     const artist = 'tz1VSUr8wwNhLAzempoch5d6hLRiTh8Cjcjb';
     const transactions = [
+      emergencyBrake(),
       setName('夜'),
       setWebsite('0', 'https://studio.example'),
       setWork(work),

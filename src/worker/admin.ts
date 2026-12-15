@@ -5,7 +5,7 @@ import { nat, type Work } from '../shared/model';
 import { setItem, setName, setWebsite, setWork } from '../chain/parameters';
 import { session } from './auth';
 import { catalog, sync, websiteRegistration } from './catalog';
-import { syncStatus } from './sync';
+import { confirmedBrake, syncStatus } from './sync';
 import { body, config, ensure, HttpError, json, rateLimit, sameOrigin, type Env } from './env';
 const safeType = (type: string) =>
   /^(image\/(png|jpeg|webp|gif|avif)|video\/(mp4|webm)|audio\/[\w.+-]+|application\/(zip|pdf|octet-stream))$/.test(
@@ -40,7 +40,6 @@ export function validateWork(v: Work): Work {
     ensure(Array.isArray(v.members) && v.members.length <= 50, 'Use at most 50 works per edit.');
     v.members.forEach(nat);
   }
-  if (v.terms) text(v.terms, 10000);
   if (v.file_summary) text(v.file_summary, 1000);
   if (v.tags) {
     ensure(Array.isArray(v.tags) && v.tags.length <= 30, 'Use at most 30 tags.');
@@ -63,7 +62,6 @@ export function validateWork(v: Work): Work {
     replaces: v.replaces,
     replaced_by: v.replaced_by,
     order: Number.isFinite(v.order) ? v.order : 0,
-    terms: v.terms,
     file_summary: v.file_summary,
     tags: v.tags,
   };
@@ -134,16 +132,22 @@ export async function admin(req: Request, env: Env, path: string) {
     }, 0n);
     return json({ id: nat(next.toString()) });
   }
+  const requirePublishing = (braked: boolean | null) => {
+    ensure(
+      braked !== null,
+      'Cannot confirm Emergency Brake status. Check the GAM contract and RPC.',
+      503,
+    );
+    ensure(!braked, 'Emergency Brake confirmed. This artist address is permanently retired.', 409);
+  };
   if (path === '/api/admin/prepare/name') {
+    requirePublishing(await confirmedBrake(env));
     const v = await body<{ name: string }>(req);
     const name = text(v.name, 200).trim();
     ensure(name, 'Enter your artist display name.');
     return json({ transactions: [setName(name)] });
   }
   if (path === '/api/admin/prepare/website') {
-    const v = await body<{ websiteId: string }>(req);
-    nat(v.websiteId);
-    ensure(v.websiteId === c.websiteId, 'Use the website ID configured for this deployment.');
     // Reconcile first so an artist sees existing registrations before approving an update.
     const caughtUp = await sync(env);
     ensure(
@@ -151,6 +155,10 @@ export async function admin(req: Request, env: Env, path: string) {
       'Catalog is catching up. Run Sync chain again before preparing this transaction.',
       409,
     );
+    requirePublishing(await confirmedBrake(env));
+    const v = await body<{ websiteId: string }>(req);
+    nat(v.websiteId);
+    ensure(v.websiteId === c.websiteId, 'Use the website ID configured for this deployment.');
     const prior = await websiteRegistration(env);
     ensure(
       !prior.url || prior.url === c.origin,
@@ -168,6 +176,8 @@ export async function admin(req: Request, env: Env, path: string) {
       'Catalog is catching up. Run Sync chain again before preparing this transaction.',
       409,
     );
+    const data = await catalog(env);
+    requirePublishing(data.braked);
     const w = validateWork(await body<Work>(req));
     ensure(w.website_id === c.websiteId, 'Work must belong to this deployment.');
     ensure(
@@ -175,7 +185,6 @@ export async function admin(req: Request, env: Env, path: string) {
       'Register this website and wait for confirmation before publishing works or collections.',
       409,
     );
-    const data = await catalog(env);
     const existing = data.works.find((x) => x.id === w.id && x.kind === w.kind);
     if (w.kind === 'listing') {
       const f = await env.DB.prepare('SELECT hash FROM files WHERE listing_id=?')
