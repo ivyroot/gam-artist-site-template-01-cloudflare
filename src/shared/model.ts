@@ -46,6 +46,7 @@ export interface Catalog {
   licenseTerms?: string;
   config: SiteConfig;
   artistName?: string | null;
+  artistNameUpdatedAt?: string | null;
   artistNameUnavailable?: boolean;
   works: Work[];
   reviews: Review[];

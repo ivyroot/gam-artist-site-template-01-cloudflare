@@ -131,7 +131,7 @@ export async function catalog(env: Env): Promise<Catalog> {
           : undefined,
     };
   });
-  const [s, braked, name] = await Promise.all([
+  const [s, braked, profile] = await Promise.all([
     syncStatus(env),
     confirmedBrake(env),
     c.ready ? artistName(c).catch(() => undefined) : null,
@@ -139,8 +139,9 @@ export async function catalog(env: Env): Promise<Catalog> {
   return {
     config: publicConfig,
     licenseTerms: licenseTerms(),
-    artistName: name ?? null,
-    artistNameUnavailable: name === undefined,
+    artistName: profile?.name ?? null,
+    artistNameUpdatedAt: profile?.updatedAt ?? null,
+    artistNameUnavailable: profile === undefined,
     braked,
     works: works.sort((a, b) => (a.order ?? 0) - (b.order ?? 0) || a.id.localeCompare(b.id)),
     reviews: projection.reviews,

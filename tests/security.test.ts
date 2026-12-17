@@ -567,6 +567,7 @@ it('rejects a challenge from another execution origin sharing the same database'
 describe('optional on-chain artist name', () => {
   it('shows the current name and follows independent name changes without listing events', async () => {
     let name: string | null = 'Night Studio ✓';
+    let timestamp: { string: string } | { int: string } | null = null;
     vi.mocked(fetch).mockImplementation(async (input) => {
       const url = String(input);
       if (url.endsWith('/chain_id')) return Response.json('NetTest');
@@ -580,12 +581,37 @@ describe('optional on-chain artist name', () => {
       if (url.includes('/blocks/B100/context/big_maps/4/expr'))
         return name === null
           ? new Response(null, { status: 404 })
-          : Response.json({ bytes: utf8Hex(name) });
+          : Response.json(
+              timestamp
+                ? { prim: 'Pair', args: [{ bytes: utf8Hex(name) }, timestamp] }
+                : { bytes: utf8Hex(name) },
+            );
       throw new Error('Unexpected RPC request');
     });
-    expect(((await (await call('/api/catalog')).json()) as any).artistName).toBe(name);
+    const read = async () => (await call('/api/catalog')).json();
+    expect(await read()).toMatchObject({
+      artistName: name,
+      artistNameUpdatedAt: null,
+      artistNameUnavailable: false,
+    });
     name = "fg&3😍'!";
-    expect(((await (await call('/api/catalog')).json()) as any).artistName).toBe(name);
+    timestamp = { string: '2026-06-11T19:05:00-05:00' };
+    expect(await read()).toMatchObject({
+      artistName: name,
+      artistNameUpdatedAt: '2026-06-12T00:05:00.000Z',
+      artistNameUnavailable: false,
+    });
+    timestamp = { int: '1781222700' };
+    expect(await read()).toMatchObject({
+      artistName: name,
+      artistNameUpdatedAt: '2026-06-12T00:05:00.000Z',
+    });
+    timestamp = { string: 'invalid' };
+    expect(await read()).toMatchObject({
+      artistName: null,
+      artistNameUpdatedAt: null,
+      artistNameUnavailable: true,
+    });
     name = null;
     expect(await (await call('/api/catalog')).json()).toMatchObject({
       artistName: null,

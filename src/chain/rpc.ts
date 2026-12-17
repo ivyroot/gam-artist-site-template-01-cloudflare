@@ -33,7 +33,18 @@ export async function chainHead(c: SiteConfig) {
     throw new HttpError(503, 'The RPC network does not match this site configuration.');
   return remote<{ level: number; hash: string }>(`${c.rpc}/chains/main/blocks/head/header`);
 }
-export async function artistName(c: SiteConfig): Promise<string | null> {
+function nameTimestamp(value: Micheline): string {
+  if ('int' in value && /^-?\d+$/.test(value.int))
+    return new Date(Number(value.int) * 1000).toISOString();
+  if (
+    'string' in value &&
+    /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})$/i.test(value.string)
+  )
+    return new Date(value.string).toISOString();
+  throw new HttpError(503, 'Unexpected Artist Name timestamp.');
+}
+
+export async function artistName(c: SiteConfig) {
   const head = await chainHead(c);
   const block = `${c.rpc}/chains/main/blocks/${head.hash ?? head.level}`;
   // GAM's first storage field is its names big map. Resolve its ID on this chain;
@@ -41,7 +52,10 @@ export async function artistName(c: SiteConfig): Promise<string | null> {
   const storage = await remote<Micheline>(`${block}/context/contracts/${c.contract}/storage`);
   const names = 'prim' in storage && storage.prim === 'Pair' ? storage.args?.[0] : null;
   if (!names || !('int' in names)) throw new HttpError(503, 'Unexpected GAM names storage.');
-  const schema = new Schema({ prim: 'big_map', args: [{ prim: 'address' }, { prim: 'bytes' }] });
+  const schema = new Schema({
+    prim: 'big_map',
+    args: [{ prim: 'address' }, { prim: 'pair', args: [{ prim: 'bytes' }, { prim: 'timestamp' }] }],
+  });
   const { key, type } = schema.EncodeBigMapKey(c.artist);
   const { packed } = await remote<{ packed: string }>(`${block}/helpers/scripts/pack_data`, {
     method: 'POST',
@@ -56,9 +70,14 @@ export async function artistName(c: SiteConfig): Promise<string | null> {
     throw error;
   });
   if (value === null) return null;
-  if (!('bytes' in value) || !/^(?:[a-f0-9]{2})*$/i.test(value.bytes))
+  // Earlier deployments store only the name bytes, without a change date.
+  const profile =
+    'prim' in value && value.prim === 'Pair' && value.args?.length === 2 ? value.args : null;
+  const raw = profile ? profile[0] : value;
+  if (!('bytes' in raw) || !/^(?:[a-f0-9]{2})*$/i.test(raw.bytes))
     throw new HttpError(503, 'Unexpected Artist Name data.');
-  return fromHex(value.bytes).trim() || null;
+  const name = fromHex(raw.bytes).trim();
+  return name ? { name, updatedAt: profile ? nameTimestamp(profile[1]) : null } : null;
 }
 export async function view(c: SiteConfig, name: string, input: Micheline, block = 'head') {
   const result = await remote<{ data: Micheline }>(

@@ -47,7 +47,20 @@ export function ArtistIdentity({
         ) : current ? (
           <>
             <bdi className="identity-name">{current}</bdi>
-            <span className="identity-registered">✓ Registered on-chain</span>
+            <span className="identity-registered">
+              ✓ Artist Name set on-chain
+              {data.artistNameUpdatedAt && (
+                <>
+                  {' · '}
+                  <time dateTime={data.artistNameUpdatedAt}>
+                    {new Date(data.artistNameUpdatedAt).toLocaleDateString('en-US', {
+                      dateStyle: 'long',
+                      timeZone: 'UTC',
+                    })}
+                  </time>
+                </>
+              )}
+            </span>
           </>
         ) : (
           <span>No Artist Name registered yet.</span>

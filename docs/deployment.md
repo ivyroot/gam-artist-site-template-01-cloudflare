@@ -89,7 +89,7 @@ The display license is bundled from `public/terms.md`; it does not require D1 te
 
 Use a new buyer wallet to purchase a display license. After confirmation, sign in and compare the downloaded bytes' SHA-256 with the chain value. Repeat with a collection-only work, a later addition, and a removed member.
 
-**Artist Name** is a separate, optional action. It changes the artist wallet's on-chain name across its websites, can be updated independently at any time, and does not register or rename a website. The website title remains the branding `name` in `site.config.json`.
+**Artist Name** is a separate, optional action. It changes the artist wallet's on-chain name across its websites, can be updated independently at any time, and does not register or rename a website. Account shows the UTC date when the current name was first set or last changed. Submitting identical name bytes leaves that date unchanged. Earlier GAM contracts store only the name, so Account omits the date for those deployments. The website title remains the branding `name` in `site.config.json`.
 
 ## Deployment button
 
