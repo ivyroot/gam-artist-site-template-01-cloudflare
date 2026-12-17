@@ -4,6 +4,11 @@ import { HttpError } from '../worker/env';
 import { fromHex } from '../shared/model';
 import { Schema } from '@taquito/michelson-encoder';
 import { encodeExpr } from '@taquito/utils';
+class RpcResponseError extends HttpError {
+  constructor(readonly rpcStatus: number) {
+    super(503, `The chain service returned ${rpcStatus}. Please retry.`);
+  }
+}
 export async function remote<T>(url: string, init?: RequestInit): Promise<T> {
   let response: Response;
   try {
@@ -11,8 +16,7 @@ export async function remote<T>(url: string, init?: RequestInit): Promise<T> {
   } catch {
     throw new HttpError(503, 'The chain service is unavailable. Please retry.');
   }
-  if (!response.ok)
-    throw new HttpError(503, `The chain service returned ${response.status}. Please retry.`);
+  if (!response.ok) throw new RpcResponseError(response.status);
   // Preserve integer lexemes for nats/mutez above JavaScript's safe range.
   return JSON.parse(await response.text(), (_key, value, context?: { source?: string }) => {
     if (typeof value === 'number' && !Number.isSafeInteger(value)) {
@@ -46,8 +50,15 @@ export async function artistName(c: SiteConfig): Promise<string | null> {
   });
   const value = await remote<Micheline>(
     `${block}/context/big_maps/${names.int}/${encodeExpr(packed)}`,
-  );
-  return value && 'bytes' in value ? fromHex(value.bytes).trim() || null : null;
+  ).catch((error) => {
+    // Only a missing name key means this artist has no registered name.
+    if (error instanceof RpcResponseError && error.rpcStatus === 404) return null;
+    throw error;
+  });
+  if (value === null) return null;
+  if (!('bytes' in value) || !/^(?:[a-f0-9]{2})*$/i.test(value.bytes))
+    throw new HttpError(503, 'Unexpected Artist Name data.');
+  return fromHex(value.bytes).trim() || null;
 }
 export async function view(c: SiteConfig, name: string, input: Micheline, block = 'head') {
   const result = await remote<{ data: Micheline }>(

@@ -6,6 +6,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { ApiError, api, inventoryApi, inventoryRoot, uploadOriginal } from './api';
 import { login, disconnect, send } from './wallet';
+import { ArtistIdentity } from './artist-identity';
 import { EmergencyBrake, saleStatus } from './emergency-brake';
 import { emergencyBrake, purchase, review } from '../chain/parameters';
 import { mutez, short, tez, type Catalog, type Work, type Kind, type Tier } from '../shared/model';
@@ -997,38 +998,24 @@ function ArtistAccount({
   reload,
   setNotice,
 }: Pick<Common, 'data' | 'busy' | 'act' | 'setNotice'> & { reload: () => Promise<void> }) {
-  const [name, setName] = useState('');
-  const locked = data.braked !== false;
   return (
     <div className="artist-account">
-      <section className="setup-card">
-        <h2>Artist display name</h2>
-        <p>
-          Your on-chain artist name belongs to your wallet across its websites. It is editable until
-          retirement and does not change the storefront heading.
-        </p>
-        <label>
-          New display name
-          <input
-            placeholder={data.artistName || undefined}
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-          />
-        </label>
-        <button
-          disabled={busy || locked || !name.trim()}
-          onClick={() =>
-            act(async () => {
-              const r = await api(inventoryApi('prepare/name'), { name });
-              await send(data.config, r.transactions, setNotice, 'publish');
-              await reload();
-              setNotice('Artist display name updated on-chain.');
-            })
-          }
-        >
-          Update artist name in wallet ↗
-        </button>
-      </section>
+      <ArtistIdentity
+        data={data}
+        busy={busy}
+        retry={() => act(reload)}
+        save={(name, confirmed) =>
+          act(async () => {
+            setNotice('Preparing the Artist Name change…');
+            const r = await api(inventoryApi('prepare/name'), { name });
+            const hash = await send(data.config, r.transactions, setNotice, 'publish');
+            confirmed();
+            setNotice(`Transaction confirmed (${hash}). Checking your on-chain Artist Name…`);
+            await reload();
+          })
+        }
+        verified={() => setNotice('Artist Name verified on-chain.')}
+      />
       <EmergencyBrake
         key={JSON.stringify([data.config.chainId, data.config.contract, data.config.artist])}
         data={data}
@@ -1149,12 +1136,10 @@ function Inventory({
           Account
         </a>
       </nav>
-      {!account && (
-        <p>Publish your originals, shape your collections, and keep your own storefront.</p>
-      )}
+      {!account && <p>Publish your originals, shape your collections, and manage your website.</p>}
       {!data.config.ready ? (
         <div className="setup-card">
-          <h2>Set up your shop.</h2>
+          <h2>Set up your website.</h2>
           <ol>
             <li>
               Set your name, artist address, network, shared GAM contract, RPC, catalog source,

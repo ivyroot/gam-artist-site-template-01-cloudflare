@@ -89,7 +89,7 @@ export async function route(req: Request, env: Env): Promise<Response> {
   const dl = path.match(/^\/(?:api\/)?download\/(?:collection\/(\d+)|(\d+)(\/file)?)$/);
   if (dl) {
     // This page contains no protected data. React requests the authenticated
-    // download API and presents sign-in/access errors inside the storefront.
+    // download API and presents sign-in/access errors inside the website.
     if (!path.startsWith('/api/') && !dl[3]) return shell(req, env);
     return download(req, env, dl[1] ? 'collection' : 'listing', dl[1] ?? dl[2], Boolean(dl[3]));
   }

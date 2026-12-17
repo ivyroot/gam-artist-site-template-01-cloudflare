@@ -1405,3 +1405,40 @@ legend {
   background: #862d1a;
   color: white;
 }
+.artist-account .identity {
+  margin-bottom: 3.5rem;
+  overflow-wrap: anywhere;
+}
+.identity-current {
+  display: grid;
+  gap: 8px;
+  padding: 20px 0;
+  margin: 18px 0;
+  border-block: 1px solid #d3cdbf;
+  font-size: 14px;
+}
+.identity-name {
+  font-size: clamp(24px, 4vw, 32px);
+  font-weight: 600;
+  white-space: pre-wrap;
+}
+.identity-registered {
+  color: #355e39;
+  font-weight: 600;
+}
+.identity form label {
+  margin-bottom: 6px;
+  font-size: 14px;
+}
+#name-bytes {
+  font-size: 12px;
+  text-align: right;
+}
+.identity .over-limit {
+  color: #862d1a;
+}
+.identity-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}

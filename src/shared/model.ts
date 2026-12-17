@@ -46,6 +46,7 @@ export interface Catalog {
   licenseTerms?: string;
   config: SiteConfig;
   artistName?: string | null;
+  artistNameUnavailable?: boolean;
   works: Work[];
   reviews: Review[];
   sync: {
@@ -83,6 +84,7 @@ export const tez = (value: string): string => {
   const n = BigInt(value);
   return `${n / 1000000n}${n % 1000000n ? '.' + (n % 1000000n).toString().padStart(6, '0').replace(/0+$/, '') : ''}`;
 };
+export const artistNameLimit = 200;
 export const utf8Hex = (value: string) =>
   Array.from(new TextEncoder().encode(value), (b) => b.toString(16).padStart(2, '0')).join('');
 export const fromHex = (value: string) =>

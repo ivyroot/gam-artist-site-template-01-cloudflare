@@ -22,7 +22,7 @@ export function inventoryRoot(path: string): string {
 }
 export function inventoryApi(action: string): string {
   if (!document.querySelector('meta[name="gam-inventory-page"][content="true"]')) {
-    throw new Error('Open your configured Inventory page to manage your shop.');
+    throw new Error('Open your configured Inventory page to manage your website.');
   }
   return `${inventoryRoot(location.pathname)}/api/${action}`;
 }

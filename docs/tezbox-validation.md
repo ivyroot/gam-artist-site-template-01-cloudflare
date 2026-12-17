@@ -32,7 +32,7 @@ Override `TEZBOX_RPC` and `TEZBOX_GAM_ADDRESS` if the sandbox is restarted or a 
 
 ## What ran on the actual contract
 
-1. Register an artist display name and website using the template's transaction builders.
+1. Register an Artist Name and website using the template's transaction builders.
 2. Authenticate the artist with a genuine signed challenge, upload an original through Worker multipart endpoints into local R2, compute its SHA-256 on the server, and publish a listing with that exact hash. Check its actual emitted event in the catalog.
 3. Buy two personal licenses, buy another at full price, verify the count is three, check the artist received the exact 3,000 mutez, and download the original through the Worker. Recompute the downloaded SHA-256 and compare it with the published hash.
 4. Buy an independent commercial license, post a review after the block gate, close the listing, and verify the existing buyer can still download.

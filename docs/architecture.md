@@ -4,13 +4,13 @@ The implementation follows the October 26 GAM plan and the November 10 Cloudflar
 
 ## Boundaries
 
-- `src/client`: React storefront, wallet adapter, Inventory, and buyer pages. Taquito/Beacon load on first connection rather than on initial browsing.
+- `src/client`: React website, wallet adapter, Inventory, and buyer pages. Taquito/Beacon load on first connection rather than on initial browsing.
 - `src/worker`: HTTP routes, sessions, artist actions, event catalog, and gated streaming.
 - `src/chain`: lossless RPC decoding, views, and raw Micheline transaction builders. `parameter-schema.json` snapshots the compiled GAM parameter type for tests.
 - `src/shared`: public data types, UTF-8 encoding, and exact tez/mutez conversion.
 - `migrations`: D1 schema. `scripts`: local-only migration and sample-catalog commands.
 
-Cloudflare configuration declares the Worker, assets, D1, two R2 buckets, session secret, and schedule. The public preview bucket is served through `/previews/{id}`; the originals bucket is never exposed as a public bucket. Native browser downloads are authorized streams from `/download/{id}/file`. The `/download/{id}` and `/download/collection/{id}` pages serve a public, non-cacheable storefront shell. Their authenticated JSON APIs supply protected details; the page presents sign-in, missing-license, unavailable-artwork, and service-error states with recovery actions. API errors retain their HTTP status and JSON format, and file streams still enforce authorization on every request.
+Cloudflare configuration declares the Worker, assets, D1, two R2 buckets, session secret, and schedule. The public preview bucket is served through `/previews/{id}`; the originals bucket is never exposed as a public bucket. Native browser downloads are authorized streams from `/download/{id}/file`. The `/download/{id}` and `/download/collection/{id}` pages serve a public, non-cacheable website shell. Their authenticated JSON APIs supply protected details; the page presents sign-in, missing-license, unavailable-artwork, and service-error states with recovery actions. API errors retain their HTTP status and JSON format, and file streams still enforce authorization on every request.
 
 ## Trust and data
 
@@ -22,7 +22,7 @@ Catalog synchronization is source-aware. TzKT reads up to five 200-event pages; 
 
 A renewable D1 lease serializes scheduled/manual syncs. Checkpoint hashes and parent continuity detect reorganizations. Rebuilds clear only chain-derived events/provenance, preserving originals and metadata. `catalog_state` binds cursors to chain, contract, artist, source, start block and TzKT endpoint; switching identities rebuilds history. The first migrated TzKT run adopts existing cursors. Inventory preparation refuses incomplete catch-up. Catalog presentation trusts the selected source; delivery still verifies live chain views.
 
-Deployed Workers retain five-minute scheduled sync. A Vite development plugin invokes the local runtime’s scheduled handler serially after server startup, continuing local simulated RPC catch-up after a 100 ms pause and returning to ten-second polling once caught up or on error; it uses the pinned Cloudflare Local Explorer API and exposes no application sync endpoint. Its timer stops with the server. Local storefronts refresh catalog data every ten seconds. Source errors appear in Inventory status and Worker logs. See [catalog sources](catalog-sources.md).
+Deployed Workers retain five-minute scheduled sync. A Vite development plugin invokes the local runtime’s scheduled handler serially after server startup, continuing local simulated RPC catch-up after a 100 ms pause and returning to ten-second polling once caught up or on error; it uses the pinned Cloudflare Local Explorer API and exposes no application sync endpoint. Its timer stops with the server. Local websites refresh catalog data every ten seconds. Source errors appear in Inventory status and Worker logs. See [catalog sources](catalog-sources.md).
 
 ## Retirement and delivery
 
@@ -73,7 +73,7 @@ The fast test suite exercises runtime storage and cryptography, transaction type
 
 Promotional uploads do not require a work, original, sale, website registration, chain sync, or wallet transaction beyond artist sign-in. A file can be linked to multiple listings and collections, including unpublished IDs. Linked IDs are reserved when assigning the next work ID. Captions belong to the file and apply to every use. Uploads are PNG, JPEG, WebP, or AVIF, at most 5 MiB each; there is no application limit on the number of files or associations. Normal storage capacity, costs, and request rate limits still apply.
 
-The first association in order supplies the storefront card and Open Graph cover. Moving an image to the front chooses the cover while preserving the relative order of the others. Removing an association retains the reusable file; deleting a library file requires removing all its associations first. Previously cached public image URLs may remain available after deletion.
+The first association in order supplies the catalog card and Open Graph cover. Moving an image to the front chooses the cover while preserving the relative order of the others. Removing an association retains the reusable file; deleting a library file requires removing all its associations first. Previously cached public image URLs may remain available after deletion.
 
 Artist APIs under the configured Inventory path manage uploads, captions, associations, and covers immediately. Public `/api/promos/{listing|collection}/{id}` lists only images linked to a published work, in pages of 25 with an opaque `next` cursor passed as `after`. Entries include relative public URLs, captions, filenames, media types, sizes, and creation times. Listing/collection JSON advertises this paginated feed in `promotional_images`; its existing `previews` field remains a cover summary. The catalog carries only a cover reference per work, keeping catalog payloads independent of gallery size. Public image bytes are accessible to anyone who has their URL, including images not yet linked to published works; the complete library listing requires artist authorization.
 

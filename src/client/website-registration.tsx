@@ -80,7 +80,7 @@ export function WebsiteRegistration({
       )}
       {!locked && !registered && (
         <p className="fine">
-          Register once for this website. Website registration is separate from your artist name. A
+          Register once for this website. Website registration is separate from your Artist Name. A
           listing’s website ID becomes fixed when published.
         </p>
       )}

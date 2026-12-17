@@ -1,6 +1,6 @@
 # GAM · Artist site template
 
-An artist-owned storefront and Tezos DApp, built for Cloudflare Workers with Static Assets, D1, and private R2 storage. Each deployment serves one artist and the shared GAM contract. The artist receives purchases directly; this template never stores wallet keys.
+An artist-owned website and Tezos DApp, built for Cloudflare Workers with Static Assets, D1, and private R2 storage. Each deployment serves one artist and the shared GAM contract. The artist receives purchases directly; this template never stores wallet keys.
 
 **Compatibility** — Use a GAM contract with the Emergency Brake ABI. The earlier live TezBox results predate this change. Artist and canonical network settings are intentionally blank. All contract addresses and chain IDs, including local-dev, are intentionally blank in the example; supply your own sandbox identity in the ignored working file. No Cloudflare deployment is bundled. Finish browser-wallet and fresh-account deployment checks in [deployment](docs/deployment.md) before selling work.
 

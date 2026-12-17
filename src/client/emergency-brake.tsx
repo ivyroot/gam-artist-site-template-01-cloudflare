@@ -34,7 +34,8 @@ export function EmergencyBrake({
             <p>
               <strong>For emergencies only.</strong> Use the Emergency Brake only if your artist
               wallet’s private key or seed phrase has been compromised. This permanently retires the
-              artist address on this contract and stops new sales across all its storefronts.
+              artist address on this contract and stops new sales on every website registered to
+              that address.
             </p>
           </div>
           <button

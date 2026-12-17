@@ -1,7 +1,7 @@
 import { promoAdmin } from './promos';
 import { createHash } from 'node:crypto';
 import { validateAddress, ValidationResult } from '@taquito/utils';
-import { nat, type Work } from '../shared/model';
+import { artistNameLimit, nat, type Work } from '../shared/model';
 import { setItem, setName, setWebsite, setWork } from '../chain/parameters';
 import { session } from './auth';
 import { catalog, sync, websiteRegistration } from './catalog';
@@ -143,8 +143,8 @@ export async function admin(req: Request, env: Env, path: string) {
   if (path === '/api/admin/prepare/name') {
     requirePublishing(await confirmedBrake(env));
     const v = await body<{ name: string }>(req);
-    const name = text(v.name, 200).trim();
-    ensure(name, 'Enter your artist display name.');
+    const name = text(v.name, artistNameLimit).trim();
+    ensure(name, 'Enter your Artist Name.');
     return json({ transactions: [setName(name)] });
   }
   if (path === '/api/admin/prepare/website') {

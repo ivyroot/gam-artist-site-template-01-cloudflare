@@ -121,9 +121,9 @@ export function PromoLibrary({ work, onChange }: { work?: Work; onChange: () => 
     >
       <legend>{work ? 'Promotional images for this work' : 'Promotional image library'}</legend>
       <p className="fine">
-        Public images for your storefront and publicity. No per-work limit. PNG, JPEG, WebP, AVIF;
-        up to 5 MiB each. Changes save immediately without wallet approval. Captions apply wherever
-        an image is reused.
+        Public images for your website and publicity. No per-work limit. PNG, JPEG, WebP, AVIF; up
+        to 5 MiB each. Changes save immediately without wallet approval. Captions apply wherever an
+        image is reused.
       </p>
       <label>
         Upload promotional images

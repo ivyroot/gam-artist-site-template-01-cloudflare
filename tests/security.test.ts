@@ -416,7 +416,7 @@ describe('artist file publishing', () => {
       ASSETS: {
         fetch: async () =>
           new Response(
-            '<html><head><title>Shop</title></head><body><div id="root">Storefront</div></body></html>',
+            '<html><head><title>Shop</title></head><body><div id="root">Website</div></body></html>',
             { headers: { 'Content-Type': 'text/html' } },
           ),
       },
@@ -584,15 +584,18 @@ describe('optional on-chain artist name', () => {
       throw new Error('Unexpected RPC request');
     });
     expect(((await (await call('/api/catalog')).json()) as any).artistName).toBe(name);
-    name = 'New artist name';
+    name = "fg&3😍'!";
     expect(((await (await call('/api/catalog')).json()) as any).artistName).toBe(name);
     name = null;
-    expect(((await (await call('/api/catalog')).json()) as any).artistName).toBeNull();
+    expect(await (await call('/api/catalog')).json()).toMatchObject({
+      artistName: null,
+      artistNameUnavailable: false,
+    });
   });
   it('keeps the catalog available when the optional name cannot be read', async () => {
     const response = await call('/api/catalog');
     expect(response.status).toBe(200);
-    expect(((await response.json()) as any).artistName).toBeNull();
+    expect(await response.json()).toMatchObject({ artistName: null, artistNameUnavailable: true });
   });
 });
 
@@ -756,7 +759,7 @@ describe('static display license', () => {
     const page = await worker.fetch(request('/terms'), {
       ...live,
       ASSETS: {
-        fetch: async () => new Response('<html><head></head><body>Storefront</body></html>'),
+        fetch: async () => new Response('<html><head></head><body>Website</body></html>'),
       } as unknown as Fetcher,
     });
     expect(page.status).toBe(200);
