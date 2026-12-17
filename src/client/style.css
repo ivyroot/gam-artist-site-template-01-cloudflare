@@ -1319,14 +1319,59 @@ legend {
   border-left: 4px solid #9b321c;
   overflow-wrap: anywhere;
 }
-.emergency summary {
+.emergency > button {
+  border-color: currentColor;
   color: #862d1a;
 }
-.emergency input {
-  max-width: 22rem;
+.retirement {
+  width: min(36rem, 94vw);
+  max-height: 90dvh;
+  overscroll-behavior: contain;
+  padding: clamp(18px, 4vw, 32px);
+  border: 0;
+  border-top: 5px solid #862d1a;
+  border-radius: 6px;
+  background: var(--paper);
+  color: var(--ink);
 }
-.emergency button {
-  margin-top: 1rem;
+.retirement::backdrop {
+  background: rgb(25 24 20 / 65%);
+}
+.retirement h3 {
+  margin: 0;
+  font-size: 24px;
+}
+.retirement p,
+.retirement label {
+  font-size: 14px;
+  line-height: 1.5;
+}
+#retirement-warning strong {
+  display: block;
+  color: #862d1a;
+}
+.retirement dl {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 8px 12px;
+  padding: 14px;
+  background: var(--cream);
+  font-size: 13px;
+}
+.retirement dd {
+  margin: 0;
+  font-family: monospace;
+}
+.retirement input {
+  font-size: 16px;
+}
+.retirement-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 10px;
+}
+.retirement .retire {
   background: #862d1a;
   color: white;
 }

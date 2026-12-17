@@ -15,7 +15,7 @@ administrator, recovery authority, reset or unbrake. A thief with signing access
 has the same power as the artist. Losing all access to the wallet also loses the
 ability to activate the brake.
 
-1. Verify the chain, GAM contract and full artist address. In the configured Inventory, sign in as artist, open **Emergency Brake** and type `RETIRE`. The action is independent of publishing and sync. Review and approve just `emergency_brake` with `Unit` and zero tez in the wallet. Fees still apply. Never enter a key or seed phrase on the site.
+1. Verify the chain, GAM contract and full artist address. In the configured Inventory, sign in as artist, select **Retire artist address…** under **Emergency Brake** and type `confirm end account` exactly. The action is independent of publishing and sync. Review and approve just `emergency_brake` with `Unit` and zero tez in the wallet. Fees still apply. Never enter a key or seed phrase on the site.
 2. If the site is untrusted or unavailable, use a trusted wallet supporting contract calls from that same address. The contract takes no artist parameter. Only the immediate sender is retired.
 3. Save the operation hash. Check for an applied receipt and `is_braked(artist) = True` at a confirmed block. The site waits for three confirmations and reads two blocks behind head. A submission or timeout alone proves nothing. A repeat leaves the marker intact and emits another receipt.
 4. Check the final URLs, membership and sales history. A purchase executed before retirement may succeed. Later purchases fail with `ARTIST_BRAKED` even for active works. A prior redirect, removal or payout cannot be reversed by braking. Warn buyers through a trusted channel if any URL was compromised.

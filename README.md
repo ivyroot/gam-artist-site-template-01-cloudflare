@@ -42,9 +42,9 @@ The sample artworks have high-resolution JPEG originals for delivery and smaller
 
 ## Emergency Brake
 
-In Inventory, sign in as the configured artist and open **Emergency Brake**.
+In Inventory, sign in as the configured artist and select **Retire artist address…** under **Emergency Brake**.
 Check the full artist, contract and network, read the consequences, type
-`RETIRE` and approve the single zero-tez wallet transaction. No registration,
+`confirm end account` exactly and approve the single zero-tez wallet transaction. No registration,
 upload, draft or completed catalog sync is required. Never enter a private key.
 For a reversible closure, turn off the sale on the work or collection instead.
 

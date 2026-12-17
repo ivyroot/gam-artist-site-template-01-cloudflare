@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import type { Catalog } from '../shared/model';
 
 export const saleStatus = (braked: Catalog['braked']) =>
@@ -7,6 +7,9 @@ export const saleStatus = (braked: Catalog['braked']) =>
     : braked === false
       ? 'Emergency Brake is off.'
       : 'Emergency Brake status unavailable. Publishing and checkout are disabled until the site can verify the contract.';
+
+const phrase = 'confirm end account';
+export const canRetire = (confirmation: string, busy: boolean) => !busy && confirmation === phrase;
 
 export function EmergencyBrake({
   data,
@@ -17,6 +20,7 @@ export function EmergencyBrake({
   busy: boolean;
   activate: () => void;
 }) {
+  const dialog = useRef<HTMLDialogElement>(null);
   const [confirmation, setConfirmation] = useState('');
   const { artist, contract, chainId } = data.config;
   return (
@@ -24,45 +28,87 @@ export function EmergencyBrake({
       <h2 id="brake-heading">Emergency Brake</h2>
       <p role="status">{saleStatus(data.braked)}</p>
       {data.braked !== true && (
-        <details
-          onToggle={(e) => {
-            if (!e.currentTarget.open) setConfirmation('');
-          }}
-        >
-          <summary>Permanently retire this artist address</summary>
-          <p>
-            Artist <code>{artist}</code>
-            <br />
-            GAM <code>{contract}</code> on <code>{chainId}</code>
-          </p>
-          <p>
-            This stops all new sales across every website for this address. It freezes the artist
-            name, website URLs, listings, collections and membership forever. Nobody can undo this
-            or move licenses to a new address. Earlier changes and purchases stand.
-          </p>
-          <p>
-            Buyers keep their licenses, downloads and review rights. You can still buy from other
-            artists. Anyone controlling this wallet can activate the brake, even with a stolen key.
-          </p>
-          <label>
-            Type RETIRE to confirm permanent shutdown
-            <input
-              autoComplete="off"
-              value={confirmation}
-              onChange={(e) => setConfirmation(e.target.value)}
-            />
-          </label>
+        <>
           <button
             type="button"
-            disabled={busy || confirmation !== 'RETIRE'}
+            aria-haspopup="dialog"
+            disabled={busy}
             onClick={() => {
               setConfirmation('');
-              activate();
+              dialog.current?.showModal();
             }}
           >
-            Activate permanent Emergency Brake in wallet ↗
+            Retire artist address…
           </button>
-        </details>
+          <dialog
+            className="retirement"
+            ref={dialog}
+            aria-labelledby="retirement-title"
+            aria-describedby="retirement-warning"
+            onClose={() => setConfirmation('')}
+          >
+            <h3 id="retirement-title" tabIndex={-1}>
+              Permanently retire this artist address?
+            </h3>
+            <p id="retirement-warning">
+              <strong>
+                This is irreversible. Nobody can reactivate this address on this GAM contract.
+              </strong>{' '}
+              Once confirmed, the Emergency Brake stops new sales across every website for this
+              artist.
+            </p>
+            <dl>
+              <dt>Artist</dt>
+              <dd>{artist}</dd>
+              <dt>Contract</dt>
+              <dd>{contract}</dd>
+              <dt>Chain</dt>
+              <dd>{chainId}</dd>
+            </dl>
+            <p>
+              Your on-chain name, website URLs, listings, collections and collection membership
+              freeze forever. To pause sales temporarily, turn off sales on individual works or
+              collections instead.
+            </p>
+            <p>
+              Earlier changes and purchases stand. Buyers keep their licenses and review rights.
+              Keep hosting their downloads. Licenses cannot move to a new artist address. You can
+              still buy from other artists.
+            </p>
+            <p>
+              Check the sender in your wallet. Approve only <code>emergency_brake</code> with
+              <code> Unit</code> and 0 tez. Network fees apply.
+            </p>
+            <label>
+              Type <strong>{phrase}</strong> exactly to continue
+              <input
+                autoComplete="off"
+                autoCapitalize="none"
+                autoCorrect="off"
+                spellCheck={false}
+                value={confirmation}
+                onChange={(e) => setConfirmation(e.target.value)}
+              />
+            </label>
+            <div className="retirement-actions">
+              <button type="button" onClick={() => dialog.current?.close()}>
+                Cancel
+              </button>
+              <button
+                className="retire"
+                type="button"
+                disabled={!canRetire(confirmation, busy)}
+                onClick={() => {
+                  if (!dialog.current?.open || !canRetire(confirmation, busy)) return;
+                  dialog.current.close();
+                  activate();
+                }}
+              >
+                Permanently retire in wallet ↗
+              </button>
+            </div>
+          </dialog>
+        </>
       )}
     </section>
   );
