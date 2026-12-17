@@ -4,7 +4,7 @@ import { WebsiteRegistration } from './website-registration';
 import { PromoGallery, PromoLibrary } from './promos';
 import React, { useEffect, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
-import { ApiError, api, inventoryApi, uploadOriginal } from './api';
+import { ApiError, api, inventoryApi, inventoryRoot, uploadOriginal } from './api';
 import { login, disconnect, send } from './wallet';
 import { EmergencyBrake, saleStatus } from './emergency-brake';
 import { emergencyBrake, purchase, review } from '../chain/parameters';
@@ -990,6 +990,64 @@ function Downloads({
     </section>
   );
 }
+function ArtistAccount({
+  data,
+  busy,
+  act,
+  reload,
+  setNotice,
+}: Pick<Common, 'data' | 'busy' | 'act' | 'setNotice'> & { reload: () => Promise<void> }) {
+  const [name, setName] = useState('');
+  const locked = data.braked !== false;
+  return (
+    <div className="artist-account">
+      <section className="setup-card">
+        <h2>Artist display name</h2>
+        <p>
+          Your on-chain artist name belongs to your wallet across its websites. It is editable until
+          retirement and does not change the storefront heading.
+        </p>
+        <label>
+          New display name
+          <input
+            placeholder={data.artistName || undefined}
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+          />
+        </label>
+        <button
+          disabled={busy || locked || !name.trim()}
+          onClick={() =>
+            act(async () => {
+              const r = await api(inventoryApi('prepare/name'), { name });
+              await send(data.config, r.transactions, setNotice, 'publish');
+              await reload();
+              setNotice('Artist display name updated on-chain.');
+            })
+          }
+        >
+          Update artist name in wallet ↗
+        </button>
+      </section>
+      <EmergencyBrake
+        key={JSON.stringify([data.config.chainId, data.config.contract, data.config.artist])}
+        data={data}
+        busy={busy}
+        activate={() =>
+          act(async () => {
+            const hash = await send(data.config, [emergencyBrake()], setNotice, 'brake');
+            setNotice(
+              `Emergency Brake transaction applied (${hash}). Checking the confirmed marker…`,
+            );
+            await reload();
+            setNotice(`Emergency Brake transaction applied (${hash}).`);
+          })
+        }
+      />
+    </div>
+  );
+}
+
 function Inventory({
   data,
   user,
@@ -999,6 +1057,9 @@ function Inventory({
   signIn,
   setNotice,
 }: Common & { reload: () => Promise<void> }) {
+  const root = inventoryRoot(location.pathname);
+  const account = location.pathname === `${root}/account`;
+  const publishing = !account && user.role === 'admin';
   const empty = (kind: Kind = 'listing'): Work => ({
     id: '',
     kind,
@@ -1018,8 +1079,7 @@ function Inventory({
     [publishError, setPublishError] = useState(''),
     [publishProgress, setPublishProgress] = useState(''),
     [selectedWork, setSelectedWork] = useState<string | null>(null),
-    [editorVersion, setEditorVersion] = useState(0),
-    [name, setName] = useState('');
+    [editorVersion, setEditorVersion] = useState(0);
   const editor = useRef<HTMLFormElement>(null);
   const selectWork = (work: Work, published = false) => {
     setW({ ...work });
@@ -1043,10 +1103,10 @@ function Inventory({
     await reload();
   };
   useEffect(() => {
-    if (user.role === 'admin') act(refresh);
-  }, [user.role]);
+    if (publishing) act(refresh);
+  }, [publishing]);
   useEffect(() => {
-    if (user.role !== 'admin') return;
+    if (!publishing) return;
     let cancelled = false;
     api(inventoryApi('status'))
       .then(async (next) => {
@@ -1072,7 +1132,7 @@ function Inventory({
     return () => {
       cancelled = true;
     };
-  }, [user.role, data.sync.updated, data.sync.complete, data.braked]);
+  }, [publishing, data.sync.updated, data.sync.complete, data.braked]);
   const websiteRegistered = Boolean(status?.website?.registered);
   const locked = data.braked !== false;
   const publicationReady = !locked && data.sync.complete && websiteRegistered;
@@ -1080,8 +1140,18 @@ function Inventory({
   return (
     <section className="page admin">
       <p className="eyebrow">BEHIND THE WORK</p>
-      <h1>Inventory</h1>
-      <p>Publish your originals, shape your collections, and keep your own storefront.</p>
+      <h1>{account ? 'Account' : 'Inventory'}</h1>
+      <nav className="admin-nav" aria-label="Artist tools">
+        <a href={root} aria-current={!account ? 'page' : undefined}>
+          Inventory
+        </a>
+        <a href={`${root}/account`} aria-current={account ? 'page' : undefined}>
+          Account
+        </a>
+      </nav>
+      {!account && (
+        <p>Publish your originals, shape your collections, and keep your own storefront.</p>
+      )}
       {!data.config.ready ? (
         <div className="setup-card">
           <h2>Set up your shop.</h2>
@@ -1106,12 +1176,14 @@ function Inventory({
         </div>
       ) : user.role !== 'admin' ? (
         <div className="empty">
-          <h2>Your wallet opens your inventory.</h2>
+          <h2>Your wallet opens your {account ? 'account' : 'inventory'}.</h2>
           <p>Sign in with {short(data.config.artist)} to manage this deployment.</p>
           <button className="primary" disabled={busy} onClick={() => signIn('admin')}>
             Sign in as artist ↗
           </button>
         </div>
+      ) : account ? (
+        <ArtistAccount {...{ data, busy, act, reload, setNotice }} />
       ) : (
         <>
           <div className="admin-toolbar">
@@ -1142,45 +1214,6 @@ function Inventory({
             {data.sync.complete ? ' · Caught up to confirmed history' : ' · Catching up'}
             {data.sync.error && ` · ${data.sync.error}`}
           </p>
-          <EmergencyBrake
-            key={JSON.stringify([data.config.chainId, data.config.contract, data.config.artist])}
-            data={data}
-            busy={busy}
-            activate={() =>
-              act(async () => {
-                const hash = await send(data.config, [emergencyBrake()], setNotice, 'brake');
-                setNotice(
-                  `Emergency Brake transaction applied (${hash}). Checking the confirmed marker…`,
-                );
-                await reload();
-                setNotice(`Emergency Brake transaction applied (${hash}).`);
-              })
-            }
-          />
-          <details className="setup-card">
-            <summary>Artist profile · display name</summary>
-            <p>
-              Your on-chain artist name belongs to your wallet across its websites. It is editable
-              until retirement and does not change the storefront heading.
-            </p>
-            <label>
-              Artist display name
-              <input value={name} onChange={(e) => setName(e.target.value)} />
-            </label>
-            <button
-              disabled={busy || locked || !name.trim()}
-              onClick={() =>
-                act(async () => {
-                  const r = await api(inventoryApi('prepare/name'), { name });
-                  await send(data.config, r.transactions, setNotice, 'publish');
-                  await reload();
-                  setNotice('Artist display name updated on-chain.');
-                })
-              }
-            >
-              Update artist name in wallet ↗
-            </button>
-          </details>
           <WebsiteRegistration
             website={status?.website}
             locked={locked}

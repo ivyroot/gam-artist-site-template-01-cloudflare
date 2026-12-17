@@ -43,7 +43,8 @@ export async function route(req: Request, env: Env): Promise<Response> {
     throw new HttpError(404, 'Route not found.');
   }
   ensure(req.method === 'GET' || req.method === 'HEAD', 'Method not allowed.', 405);
-  if (inventory && path === inventory) return inventoryShell(req, env);
+  if (inventory && (path === inventory || path === `${inventory}/account`))
+    return inventoryShell(req, env);
   if (
     path === '/admin' ||
     path.startsWith('/admin/') ||

@@ -1315,6 +1315,36 @@ legend {
   cursor: pointer;
 }
 
+.admin-nav {
+  border-bottom: 1px solid var(--line);
+  font-size: 14px;
+}
+.admin-nav a[aria-current] {
+  color: var(--ink);
+  border-bottom: 2px solid var(--orange);
+  font-weight: 650;
+}
+.artist-account {
+  max-width: 44rem;
+}
+.brake-warning {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  color: #782612;
+  background: #f9e2d3;
+  padding: 16px;
+  margin-bottom: 20px;
+}
+.brake-warning span {
+  font-size: 24px;
+  line-height: 1;
+}
+.brake-warning p {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.5;
+}
 .setup-card.emergency {
   border-left: 4px solid #9b321c;
   overflow-wrap: anywhere;

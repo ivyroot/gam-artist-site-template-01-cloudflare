@@ -22,6 +22,8 @@ it('offers independent wallet retirement with a disabled confirmation button eve
   for (const status of [false, null]) {
     const html = render(status);
     expect(html).toContain('aria-haspopup="dialog"');
+    expect(html).toContain('private key or seed phrase');
+    expect(html.indexOf('For emergencies only')).toBeLessThan(html.indexOf('<button'));
     expect(html).toContain('<dialog');
     expect(html).toContain('confirm end account');
     expect(html).toContain('This is irreversible');

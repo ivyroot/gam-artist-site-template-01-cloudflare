@@ -16,11 +16,15 @@ export async function api<T = any>(path: string, body?: unknown, method?: string
   if (!r.ok) throw new ApiError(data.error ?? `Request failed (${r.status})`, r.status);
   return data;
 }
+export function inventoryRoot(path: string): string {
+  // Configured Inventory paths are exactly one segment, including /account itself.
+  return '/' + path.split('/')[1];
+}
 export function inventoryApi(action: string): string {
   if (!document.querySelector('meta[name="gam-inventory-page"][content="true"]')) {
     throw new Error('Open your configured Inventory page to manage your shop.');
   }
-  return `${location.pathname}/api/${action}`;
+  return `${inventoryRoot(location.pathname)}/api/${action}`;
 }
 export async function uploadOriginal(file: File, id: string, onProgress: (n: number) => void) {
   const start = await api(inventoryApi('upload/start'), { id, name: file.name, type: file.type });

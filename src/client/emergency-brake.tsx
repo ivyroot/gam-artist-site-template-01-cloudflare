@@ -29,7 +29,16 @@ export function EmergencyBrake({
       <p role="status">{saleStatus(data.braked)}</p>
       {data.braked !== true && (
         <>
+          <div className="brake-warning" id="brake-warning">
+            <span aria-hidden="true">⚠</span>
+            <p>
+              <strong>For emergencies only.</strong> Use the Emergency Brake only if your artist
+              wallet’s private key or seed phrase has been compromised. This permanently retires the
+              artist address on this contract and stops new sales across all its storefronts.
+            </p>
+          </div>
           <button
+            aria-describedby="brake-warning"
             type="button"
             aria-haspopup="dialog"
             disabled={busy}
