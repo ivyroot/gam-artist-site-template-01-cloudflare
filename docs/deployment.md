@@ -32,7 +32,7 @@ Additional per-mode fields:
 
 | Field                               | Meaning                                                                                                                                             |
 | ----------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `localOrigin`                       | Local browser origin, normally `http://localhost:5173`; its port controls the dev server. Empty in Cloudflare modes.                                |
+| `localOrigin`                       | Dev listener and wallet origin. Use `http://localhost:5173` or `http://127.0.0.1:5173`. Leave empty on Cloudflare.                                  |
 | `storage`                           | `local` uses simulated D1/R2; `cloudflare` connects real Cloudflare resources, including during a local run. Cloudflare modes require `cloudflare`. |
 | `cloudflareAccountId`               | Account owning the deployed Worker and remote storage; empty lets the CLI select the authenticated account.                                         |
 | `databaseId`, `databaseName`        | D1 UUID and name. Record the provisioned UUID here; local remote access must target that same database.                                             |

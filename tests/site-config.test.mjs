@@ -58,6 +58,17 @@ test('local Inventory keeps canonical public origin and remote shop resources', 
   ])
     assert.equal(key in runtime, false);
 });
+test('wallet origin follows the local listener only in local modes', () => {
+  const copy = structuredClone(template);
+  const origin = 'https://art.example';
+  const localOrigin = 'http://127.0.0.1:5190';
+  for (const mode of modes) {
+    Object.assign(copy.modes[mode], { origin, localOrigin });
+    const runtime = runtimeSite(resolveSite(copy, mode));
+    assert.equal(runtime.origin, origin);
+    assert.equal(runtime.requestOrigin, mode.startsWith('local-') ? localOrigin : origin);
+  }
+});
 test('commands distinguish local execution from explicit cloud deployment', () => {
   assert.equal(commandMode('dev'), 'local-dev');
   assert.equal(commandMode('dev', 'local-mainnet'), 'local-mainnet');

@@ -22,7 +22,7 @@ npm run seed             # optional: three example artworks, local database only
 npm run dev
 ```
 
-Open the printed URL, normally `http://localhost:5173`. Use the same hostname as `site.config.json` when testing authentication. Sample data has no originals or real licenses and cannot enable checkout. `npm run seed -- --clear` removes the sample catalog from the local database; only use it while the template is unconfigured.
+Open the active mode’s `localOrigin` (default `http://localhost:5173`). Wallet sign-in requires an exact scheme, host, and port match. To use `http://127.0.0.1:5173`, set that value in `modes.local-dev.localOrigin` and restart `npm run dev`. Keep `origin` aligned with the URL registered on the contract. Sample data has no originals or real licenses and cannot enable checkout. `npm run seed -- --clear` removes the sample catalog from the local database; only use it while the template is unconfigured.
 
 ## Sample artwork exports
 
