@@ -48,18 +48,18 @@ it('lists active and inactive inventory with distinct edit links and no forms', 
   }
   expect(html).toContain('Inactive');
   expect(html).not.toMatch(/<form|Website registration|Promotional image library/);
-  expect(render('', [])).toContain('No works or collections');
+  expect(render('', [])).toContain('No listings or collections');
 });
 it('opens the matching editor even when IDs overlap', () => {
   for (const item of works) {
     const html = render('/edit/' + item.kind + '/7');
     expect(html).toContain('value="' + item.title + '"');
-    expect(html).toContain('Promotional images for this work');
+    expect(html).toContain('Promotional images for this ' + item.kind);
   }
   expect(render('/edit/listing/8')).not.toContain('<form');
 });
 it('keeps new art, photo management and registration separate', () => {
-  expect(render('/new-art')).toContain('Create a new artwork');
+  expect(render('/new-art')).toContain('Create a new listing');
   expect(render('/new-art')).toContain('<h2>Create a Listing</h2>');
   expect(render('/new-art/collection')).toContain('Create a new collection');
   const photos = render('/promo-photos');
@@ -68,4 +68,14 @@ it('keeps new art, photo management and registration separate', () => {
   const website = render('/website');
   expect(website).toContain('Website registration');
   expect(website).not.toMatch(/<form|Promotional image library/);
+});
+
+it('uses listing terminology in the listing forms and keeps collection controls distinct', () => {
+  for (const path of ['/new-art', '/edit/listing/7']) {
+    const html = render(path);
+    expect(html.replace(/<[^>]+>/g, ' ')).not.toMatch(/\b(?:art)?works?\b/i);
+    expect(html).toContain('Promotional images for this listing');
+  }
+  expect(render('/edit/listing/7')).toContain('Listing gallery');
+  expect(render('/edit/collection/7')).toContain('Collection gallery');
 });

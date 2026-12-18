@@ -179,10 +179,10 @@ export async function admin(req: Request, env: Env, path: string) {
     const data = await catalog(env);
     requirePublishing(data.braked);
     const w = validateWork(await body<Work>(req));
-    ensure(w.website_id === c.websiteId, 'Work must belong to this deployment.');
+    ensure(w.website_id === c.websiteId, `This ${w.kind} must belong to this deployment.`);
     ensure(
       (await websiteRegistration(env)).registered,
-      'Register this website and wait for confirmation before publishing works or collections.',
+      'Register this website and wait for confirmation before publishing listings or collections.',
       409,
     );
     const existing = data.works.find((x) => x.id === w.id && x.kind === w.kind);

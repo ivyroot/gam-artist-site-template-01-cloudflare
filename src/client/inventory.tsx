@@ -96,7 +96,11 @@ export function Inventory({
   }, [needsStatus, data.sync.updated]);
   return (
     <section className="page admin">
-      <p className="eyebrow">BEHIND THE WORK</p>
+      <p className="eyebrow">
+        {suffix === '/new-art' || work?.kind === 'listing'
+          ? 'BEHIND THE LISTING'
+          : 'BEHIND THE WORK'}
+      </p>
       <h1>{page.label}</h1>
       <nav className="admin-nav" aria-label="Artist tools">
         {artistPages.map((item) => (
@@ -233,14 +237,14 @@ function InventoryList({
           Your catalog <sup>{works.length}</sup>
         </h2>
         <a className="button primary" href={root + '/new-art'}>
-          + New work
+          + New listing
         </a>
         <a className="button" href={root + '/new-art/collection'}>
           + New collection
         </a>
       </div>
       {works.length === 0 ? (
-        <p>No works or collections in the synced catalog yet.</p>
+        <p>No listings or collections in the synced catalog yet.</p>
       ) : (
         works.map((item) => (
           <a className="catalog-item" href={root + '/edit' + href(item)} key={href(item)}>
@@ -338,7 +342,7 @@ function WorkEditor({
               aria-current={kind === 'listing' ? 'page' : undefined}
               href={root + '/new-art'}
             >
-              + New work
+              + New listing
             </a>
             <a
               className="button"
@@ -362,7 +366,7 @@ function WorkEditor({
             return;
           }
           if (!w.id) {
-            setPublishError('Choose + New work or + New collection first to assign an ID.');
+            setPublishError('Choose + New listing or + New collection first to assign an ID.');
             return;
           }
           const invalid = Array.from(e.currentTarget.elements).find(
@@ -397,7 +401,7 @@ function WorkEditor({
           }
           act(async () => {
             try {
-              setPublishProgress('Checking your artwork before opening the wallet…');
+              setPublishProgress(`Checking your ${w.kind} before opening the wallet…`);
               const r = await api(inventoryApi('prepare/work'), w);
               await send(
                 data.config,
@@ -424,7 +428,7 @@ function WorkEditor({
           <h2>
             {selectedWork
               ? w.kind === 'listing'
-                ? 'Edit work'
+                ? 'Edit listing'
                 : 'Edit collection'
               : w.kind === 'listing'
                 ? 'Create a Listing'
@@ -441,19 +445,16 @@ function WorkEditor({
               </strong>
               {' · '}
               <a href={`/${selectedWork.replace(':', '/')}`}>
-                {w.kind === 'listing' ? 'View Artwork Page' : 'View Collection Page'}
+                {w.kind === 'listing' ? 'View Listing Page' : 'View Collection Page'}
               </a>
             </p>
             <p className="fine">
-              You are editing a published item. Saving updates this item. To add another artwork,
-              choose <a href={root + '/new-art'}>+ New work</a>.
+              You are editing a published {w.kind}. Saving updates this {w.kind}. To add another
+              listing, choose <a href={root + '/new-art'}>+ New listing</a>.
             </p>
           </div>
         ) : (
-          <p className="fine">
-            Create a new {w.kind === 'listing' ? 'artwork' : 'collection'}. An unused ID is assigned
-            automatically.
-          </p>
+          <p className="fine">Create a new {w.kind}. An unused ID is assigned automatically.</p>
         )}
         <p className="record-id">
           <span>
@@ -535,7 +536,7 @@ function WorkEditor({
         {w.kind === 'listing' ? (
           selectedWork ? (
             <p className="editor-selection">
-              <a href={`/download/${w.id}`}>View Artwork Download Page</a>
+              <a href={`/download/${w.id}`}>View Listing Download Page</a>
             </p>
           ) : (
             <div className="upload-box">
@@ -552,7 +553,7 @@ function WorkEditor({
               </p>
               <input
                 type="file"
-                aria-label="Original artwork file"
+                aria-label="Original file for this listing"
                 onChange={(e) => setFile(e.target.files?.[0] ?? null)}
               />
               <button
@@ -613,7 +614,7 @@ function WorkEditor({
         )}
         <PromoLibrary key={`${w.kind}:${w.id}`} work={w} onChange={reload} />
         <p className="fine">
-          The display license at /terms applies across all artworks and collections.
+          The display license at /terms applies across all listings and collections.
         </p>
         <label>
           File summary

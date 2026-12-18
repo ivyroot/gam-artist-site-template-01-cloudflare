@@ -97,7 +97,7 @@ export async function promoAdmin(req: Request, env: Env, path: string) {
     const links = await env.DB.prepare('SELECT 1 FROM work_promo_files WHERE promo_id=?')
       .bind(v.id)
       .first();
-    ensure(!links, 'Remove this image from all works before deleting it.', 409);
+    ensure(!links, 'Remove this image from all listings and collections before deleting it.', 409);
     await env.DB.prepare('DELETE FROM promo_files WHERE id=?').bind(v.id).run();
     await env.PREVIEWS.delete(String(file.object_key));
     return json({ ok: true });

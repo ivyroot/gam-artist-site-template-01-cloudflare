@@ -119,11 +119,13 @@ export function PromoLibrary({ work, onChange }: { work?: Work; onChange: () => 
           e.preventDefault();
       }}
     >
-      <legend>{work ? 'Promotional images for this work' : 'Promotional image library'}</legend>
+      <legend>
+        {work ? `Promotional images for this ${work.kind}` : 'Promotional image library'}
+      </legend>
       <p className="fine">
-        Public images for your website and publicity. No per-work limit. PNG, JPEG, WebP, AVIF; up
-        to 5 MiB each. Changes save immediately without wallet approval. Captions apply wherever an
-        image is reused.
+        Public images for your website and publicity. No limit per{' '}
+        {work?.kind ?? 'listing or collection'}. PNG, JPEG, WebP, AVIF; up to 5 MiB each. Changes
+        save immediately without wallet approval. Captions apply wherever an image is reused.
       </p>
       <label>
         Upload promotional images
@@ -163,7 +165,9 @@ export function PromoLibrary({ work, onChange }: { work?: Work; onChange: () => 
       )}
       {work?.id && (
         <>
-          <h3>Work gallery · first image is the cover</h3>
+          <h3>
+            {work.kind === 'listing' ? 'Listing' : 'Collection'} gallery · first image is the cover
+          </h3>
           <div className="promo-grid">
             {linked.files.map((f) => (
               <div key={f.id}>
@@ -173,7 +177,7 @@ export function PromoLibrary({ work, onChange }: { work?: Work; onChange: () => 
                   Move to front / cover
                 </button>{' '}
                 <button type="button" onClick={() => void run(() => action('unlink', f.id))}>
-                  Remove from work
+                  Remove from {work.kind}
                 </button>
               </div>
             ))}
@@ -206,7 +210,7 @@ export function PromoLibrary({ work, onChange }: { work?: Work; onChange: () => 
             />
             {work?.id && (
               <button type="button" onClick={() => void run(() => action('link', f.id))}>
-                Add to this work
+                Add to this {work.kind}
               </button>
             )}
           </div>
