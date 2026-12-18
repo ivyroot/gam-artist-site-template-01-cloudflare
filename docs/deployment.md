@@ -79,11 +79,13 @@ npx cf d1 migrations apply YOUR_D1_DATABASE_ID --dir migrations --mode cloudflar
 ## 3. Publish a first work
 
 1. Open the custom `inventoryPage` URL you configured on the canonical site and sign in with the artist wallet. Buyer pages do not link to it.
-2. Complete **Website registration**, marked **Required before publishing**. Approve the registration in your wallet and wait for confirmed history to sync. Publishing works and collections stays locked until this artist's website ID is registered to this site's canonical origin; the server enforces the same check. Resolve an ID conflict before signing; registrations are artist-scoped upserts, so check any use of the same artist in other deployments. Registration is required once for this website, not for every publication.
-3. Choose a new listing ID, upload an original, and wait for server-side hash verification. Upload reduced public promotional images, or choose images from the reusable library.
+2. Open **Website** and complete **Website registration**, marked **Required before publishing**. Approve the registration in your wallet and wait for confirmed history to sync. Publishing works and collections stays locked until this artist's website ID is registered to this site's canonical origin; the server enforces the same check. Resolve an ID conflict before signing; registrations are artist-scoped upserts, so check any use of the same artist in other deployments. Registration is required once for this website, not for every publication.
+3. Open **New Art**. The form assigns the next listing ID automatically. Upload an original, and wait for server-side hash verification. Upload reduced public promotional images, or choose images from the reusable library.
 4. Enter title, type, description, independent tier prices, and activity. Zero disables a tier. The static display license at `/terms` applies across all artworks and collections. To change it, edit `public/terms.md`, review the diff, commit a copy of the published version, and rebuild/redeploy. No Inventory editor or onchain transaction is needed for wording changes.
 5. Approve the transaction in the wallet. Wait for confirmation and sync. Both sources import history two levels behind the RPC head (and the TzKT head when selected); an additional block may be needed after confirmation.
-6. Optionally create a collection and select works from this site. Creation/opening is a wallet batch.
+6. Choose **+ New collection** to create a collection and select works from this site. Creation/opening is a wallet batch.
+
+**Inventory** lists synced works and collections, including inactive items. Select a row to edit it. **Promo Photos** opens the reusable promotional image library. Use the artwork or collection editor to link images and choose a cover.
 
 The display license is bundled from `public/terms.md`; it does not require D1 terms configuration. Old site-wide and per-artwork wording remains in legacy database records but is ignored. Retain dated source versions for earlier sales; GAM does not store terms text, a terms hash, or an acceptance record.
 

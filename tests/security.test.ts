@@ -455,16 +455,24 @@ describe('custom Inventory routing', () => {
           ),
       },
     }) as unknown as Env;
-  it.each(['/private-stockroom', '/private-stockroom/account'])(
-    'serves %s without indexing or caching',
-    async (path) => {
-      const response = await worker.fetch(request(path), pageEnv());
-      expect(response.status).toBe(200);
-      expect(response.headers.get('Cache-Control')).toBe('private, no-store');
-      expect(response.headers.get('X-Robots-Tag')).toBe('noindex, nofollow');
-      expect(await response.text()).toContain('name="gam-inventory-page" content="true"');
-    },
-  );
+  it.each(
+    [
+      '',
+      '/account',
+      '/new-art',
+      '/new-art/collection',
+      '/promo-photos',
+      '/website',
+      '/edit/listing/1',
+      '/edit/collection/1',
+    ].map((path) => '/private-stockroom' + path),
+  )('serves %s without indexing or caching', async (path) => {
+    const response = await worker.fetch(request(path), pageEnv());
+    expect(response.status).toBe(200);
+    expect(response.headers.get('Cache-Control')).toBe('private, no-store');
+    expect(response.headers.get('X-Robots-Tag')).toBe('noindex, nofollow');
+    expect(await response.text()).toContain('name="gam-inventory-page" content="true"');
+  });
   it('returns 404 for conventional pages and the old fixed admin APIs', async () => {
     for (const path of [
       '/admin',
@@ -472,6 +480,9 @@ describe('custom Inventory routing', () => {
       '/inventory',
       '/api/admin/status',
       '/private-stockroom/other',
+      '/private-stockroom/edit/listing/abc',
+      '/private-stockroom/edit/unknown/1',
+      '/private-stockroom/website/other',
       '/private-stockroom/account/api/status',
     ]) {
       expect((await worker.fetch(request(path), pageEnv())).status).toBe(404);

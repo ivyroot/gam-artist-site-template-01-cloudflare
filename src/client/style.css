@@ -835,8 +835,7 @@ label small {
   justify-content: space-between;
   gap: 20px;
   align-items: center;
-  border-top: 1px solid var(--line);
-  padding: 20px 0;
+  padding: 0;
   font-size: 11px;
 }
 .setup-card {
@@ -860,39 +859,70 @@ label small {
   font-size: 12px;
   line-height: 1.8;
 }
-.admin-layout {
-  display: grid;
-  grid-template-columns: 230px 1fr;
-  gap: 55px;
-  margin-top: 40px;
+.catalog-heading,
+.editor-links {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  flex-wrap: wrap;
+  margin: 32px 0 20px;
 }
-.admin-layout aside > h3 {
+.catalog-heading h2 {
+  margin: 0 auto 0 0;
+  font-size: clamp(24px, 4vw, 36px);
+}
+.catalog-heading sup {
+  color: var(--muted);
   font-size: 14px;
 }
 .catalog-item {
-  display: block;
-  width: 100%;
-  text-align: left;
-  border: 0;
-  border-bottom: 1px solid var(--line);
-  border-radius: 0;
-  padding: 18px 4px;
+  display: grid;
+  grid-template-columns: 56px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 16px;
+  border-top: 1px solid var(--line);
+  padding: 14px 4px;
+  font-size: 14px;
+}
+.catalog-item:hover,
+.editor-links a[aria-current] {
+  background: var(--cream);
+}
+.catalog-item img,
+.catalog-placeholder {
+  width: 56px;
+  height: 56px;
+  object-fit: cover;
+  border-radius: 4px;
+}
+.catalog-placeholder {
+  display: grid;
+  place-items: center;
+  background: var(--cream);
+  color: var(--muted);
+  font-size: 24px;
+}
+.catalog-item strong {
+  font-size: 17px;
+  overflow-wrap: anywhere;
 }
 .catalog-item small {
   display: block;
   color: var(--muted);
-  font-size: 9px;
-  margin-top: 6px;
+  margin-top: 5px;
 }
-.catalog-item.selected {
-  background: #edf0e4;
-  box-shadow: inset 3px 0 0 var(--orange);
-  padding-left: 12px;
+.work-editor {
+  max-width: 720px;
+  margin: 0 auto;
+}
+.editor-links a[aria-current] {
+  border-color: var(--ink);
 }
 .editor-selection {
   font-size: 13px;
   line-height: 1.6;
 }
+#publish-requirement a,
 .editor-selection a {
   text-decoration: underline;
 }
@@ -1042,10 +1072,6 @@ legend {
   .reviews {
     gap: 40px;
   }
-  .admin-layout {
-    grid-template-columns: 170px 1fr;
-    gap: 25px;
-  }
   footer {
     flex-wrap: wrap;
   }
@@ -1194,24 +1220,6 @@ legend {
   .page > h1 {
     font-size: 52px;
   }
-  .admin-layout {
-    grid-template-columns: 1fr;
-  }
-  .admin-layout aside {
-    display: flex;
-    gap: 7px;
-    flex-wrap: wrap;
-  }
-  .admin-layout aside h3 {
-    width: 100%;
-  }
-  .admin-layout aside .full {
-    width: auto;
-  }
-  .catalog-item {
-    width: auto;
-    padding: 10px;
-  }
   .two {
     gap: 12px;
   }
@@ -1316,6 +1324,10 @@ legend {
 }
 
 .admin-nav {
+  flex-wrap: wrap;
+  justify-content: flex-start;
+  gap: 4px clamp(16px, 3vw, 32px);
+  margin-bottom: 20px;
   border-bottom: 1px solid var(--line);
   font-size: 14px;
 }

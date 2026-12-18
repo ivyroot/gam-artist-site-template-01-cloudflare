@@ -1,0 +1,71 @@
+import React from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
+import { expect, it, vi } from 'vitest';
+import { Inventory } from '../src/client/inventory';
+import type { Catalog, Work } from '../src/shared/model';
+
+vi.mock('../src/client/wallet', () => ({ send: vi.fn() }));
+
+const work: Work = {
+  id: '7',
+  kind: 'listing',
+  title: 'Snow',
+  active: true,
+  description: '',
+  personal_price: '1000000',
+  commercial_price: '0',
+  website_id: '0',
+};
+const works: Work[] = [
+  work,
+  { ...work, kind: 'collection', title: 'Winter', active: false, members: ['7'] },
+];
+function render(path = '', items = works) {
+  const data = {
+    works: items,
+    config: { ready: true, artist: 'tz1artist', origin: 'https://example.org', websiteId: '0' },
+    braked: false,
+    sync: { complete: true, level: 10 },
+  } as Catalog;
+  return renderToStaticMarkup(
+    <Inventory
+      path={'/stockroom' + path}
+      data={data}
+      user={{ role: 'admin', address: 'tz1artist' }}
+      busy={false}
+      act={vi.fn()}
+      reload={vi.fn()}
+      signIn={vi.fn()}
+      setNotice={vi.fn()}
+    />,
+  );
+}
+it('lists active and inactive inventory with distinct edit links and no forms', () => {
+  const html = render();
+  for (const item of works) {
+    expect(html).toContain(item.title);
+    expect(html).toContain('href="/stockroom/edit/' + item.kind + '/7"');
+  }
+  expect(html).toContain('Inactive');
+  expect(html).not.toMatch(/<form|Website registration|Promotional image library/);
+  expect(render('', [])).toContain('No works or collections');
+});
+it('opens the matching editor even when IDs overlap', () => {
+  for (const item of works) {
+    const html = render('/edit/' + item.kind + '/7');
+    expect(html).toContain('value="' + item.title + '"');
+    expect(html).toContain('Promotional images for this work');
+  }
+  expect(render('/edit/listing/8')).not.toContain('<form');
+});
+it('keeps new art, photo management and registration separate', () => {
+  expect(render('/new-art')).toContain('Create a new artwork');
+  expect(render('/new-art')).toContain('<h2>Create a Listing</h2>');
+  expect(render('/new-art/collection')).toContain('Create a new collection');
+  const photos = render('/promo-photos');
+  expect(photos).toContain('Promotional image library');
+  expect(photos).not.toMatch(/<form|Website registration|Sync chain/);
+  const website = render('/website');
+  expect(website).toContain('Website registration');
+  expect(website).not.toMatch(/<form|Promotional image library/);
+});
