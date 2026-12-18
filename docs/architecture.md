@@ -36,7 +36,7 @@ missing or malformed view yields `null`, never a claim that sales are open.
 A confirmed marker or unknown status disables checkout and publishing. The
 Worker checks artist transaction preparation and checkout refreshes status
 before requesting a signature. The browser sends retirement separately with
-wallet and session address checks. Only the on-chain guard is authoritative.
+wallet and session address checks. Only the onchain guard is authoritative.
 The mirror retains original `active` flags, membership and reviews. Entitlement
 still comes from `has_license` and `in_collection` without consulting sale
 availability. Site operators must maintain the old address’s delivery service.
@@ -51,7 +51,7 @@ availability. Site operators must maintain the old address’s delivery service.
 
 The signed challenge binds origin, chain, contract, wallet, role, nonce, and expiry. The origin is the selected local browser origin or deployed public origin; `origin` remains the public shop URL for contract metadata. Verification rejects challenges created for another origin/chain/contract even when local and deployed modes share D1. Verification checks the public key's wallet address and a real Tezos signature, then atomically consumes the challenge. Sessions contain a random token protected by HMAC; D1 stores only its digest and role. Cookies are Secure, HttpOnly, SameSite=Strict, host-only, and expire after one hour. Deleting the session revokes it; rotating the secret invalidates every cookie.
 
-Only the configured artist address can obtain an admin session. An artist using a buyer session still needs to sign in as artist for administration. Origin checks protect mutations; browser wallet approval is required for every on-chain operation. Server sessions hold no signing authority.
+Only the configured artist address can obtain an admin session. An artist using a buyer session still needs to sign in as artist for administration. Origin checks protect mutations; browser wallet approval is required for every onchain operation. Server sessions hold no signing authority.
 
 ## Publication and recovery
 

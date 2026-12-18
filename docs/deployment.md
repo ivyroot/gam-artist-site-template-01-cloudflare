@@ -8,19 +8,19 @@ On a fresh checkout, run `cp site.config.json.example site.config.json`. The exa
 
 Edit `modes.cloudflare-testnet` in the single `site.config.json` first. Shared branding is at the top level; all mode settings are explicit. Supply:
 
-| Field           | Meaning                                                                                                                             |
-| --------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
-| `workerName`    | Unique Worker name for this artist and environment.                                                                                 |
-| `artist`        | Artist's implicit Tezos wallet; receives payments and owns records.                                                                 |
-| `contract`      | Existing shared GAM contract on the chosen test chain.                                                                              |
-| `chainId`       | Actual RPC chain identifier, not a network nickname.                                                                                |
-| `rpc`           | RPC base URL without a trailing slash.                                                                                              |
-| `indexer`       | Matching TzKT API origin without `/v1` or a trailing slash; required only for `catalogSource: "tzkt"`.                              |
-| `explorer`      | Matching explorer origin, e.g. the human-facing TzKT site.                                                                          |
-| `origin`        | Exact HTTPS website origin, without trailing slash. Local Inventory also uses this public origin for on-chain website registration. |
-| `websiteId`     | Unused per-artist website ID, or the existing ID being restored/migrated.                                                           |
-| `inventoryPage` | Optional custom Inventory path, such as `/stockroom-blue-42`; empty disables it.                                                    |
-| branding        | Name, tagline, and biography.                                                                                                       |
+| Field           | Meaning                                                                                                                            |
+| --------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| `workerName`    | Unique Worker name for this artist and environment.                                                                                |
+| `artist`        | Artist's implicit Tezos wallet; receives payments and owns records.                                                                |
+| `contract`      | Existing shared GAM contract on the chosen test chain.                                                                             |
+| `chainId`       | Actual RPC chain identifier, not a network nickname.                                                                               |
+| `rpc`           | RPC base URL without a trailing slash.                                                                                             |
+| `indexer`       | Matching TzKT API origin without `/v1` or a trailing slash; required only for `catalogSource: "tzkt"`.                             |
+| `explorer`      | Matching explorer origin, e.g. the human-facing TzKT site.                                                                         |
+| `origin`        | Exact HTTPS website origin, without trailing slash. Local Inventory also uses this public origin for onchain website registration. |
+| `websiteId`     | Unused per-artist website ID, or the existing ID being restored/migrated.                                                          |
+| `inventoryPage` | Optional custom Inventory path, such as `/stockroom-blue-42`; empty disables it.                                                   |
+| branding        | Name, tagline, and biography.                                                                                                      |
 
 Each mode also selects `catalogSource` (`rpc` or `tzkt`) and an optional numeric `catalogStartLevel` (inclusive, default `0`). The example selects RPC for local-dev and TzKT for the other modes. Missing source settings in an older working file retain TzKT. Local-dev contract and chain ID are blank placeholders, so populate them in the ignored working JSON. See [catalog sources](catalog-sources.md) before choosing a start block or switching sources.
 
@@ -89,7 +89,7 @@ The display license is bundled from `public/terms.md`; it does not require D1 te
 
 Use a new buyer wallet to purchase a display license. After confirmation, sign in and compare the downloaded bytes' SHA-256 with the chain value. Repeat with a collection-only work, a later addition, and a removed member.
 
-**Artist Name** is a separate, optional action. It changes the artist wallet's on-chain name across its websites, can be updated independently at any time, and does not register or rename a website. Account shows the UTC date when the current name was first set or last changed. Submitting identical name bytes leaves that date unchanged. Earlier GAM contracts store only the name, so Account omits the date for those deployments. The website title remains the branding `name` in `site.config.json`.
+**Artist Name** is a separate, optional action. It changes the artist wallet's onchain name across its websites, can be updated independently at any time, and does not register or rename a website. Account shows when the current Artist Name was set, using the viewer’s local calendar date. Submitting identical name bytes leaves that date unchanged. Earlier GAM contracts store only the name, so Account omits the date for those deployments. The website title remains the branding `name` in `site.config.json`.
 
 ## Deployment button
 

@@ -333,7 +333,7 @@ describe('collection authorization', () => {
     views(false);
     expect((await call('/download/0/file', undefined, cookie)).status).toBe(403);
   });
-  it('a stale local membership mirror never grants access after on-chain removal', async () => {
+  it('a stale local membership mirror never grants access after onchain removal', async () => {
     await collection();
     const { cookie } = await signIn();
     views(false);
@@ -564,7 +564,7 @@ it('rejects a challenge from another execution origin sharing the same database'
   expect(response.status).toBe(401);
 });
 
-describe('optional on-chain artist name', () => {
+describe('optional onchain artist name', () => {
   it('shows the current name and follows independent name changes without listing events', async () => {
     let name: string | null = 'Night Studio ✓';
     let timestamp: { string: string } | { int: string } | null = null;

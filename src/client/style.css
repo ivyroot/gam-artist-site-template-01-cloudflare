@@ -1417,14 +1417,25 @@ legend {
   border-block: 1px solid #d3cdbf;
   font-size: 14px;
 }
+.copy-address {
+  display: inline;
+  font: inherit;
+  color: inherit;
+  padding: 0;
+  border: 0;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.copy-address:hover {
+  color: #862d1a;
+}
+.manual-address {
+  user-select: all;
+}
 .identity-name {
   font-size: clamp(24px, 4vw, 32px);
   font-weight: 600;
   white-space: pre-wrap;
-}
-.identity-registered {
-  color: #355e39;
-  font-weight: 600;
 }
 .identity form label {
   margin-bottom: 6px;

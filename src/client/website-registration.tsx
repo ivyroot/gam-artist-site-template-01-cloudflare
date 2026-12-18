@@ -67,7 +67,7 @@ export function WebsiteRegistration({
         ) : conflict ? (
           'This website ID is registered to a different address. Correct the website configuration before publishing.'
         ) : (
-          'Register this website on-chain before publishing your first work or collection.'
+          'Register this website onchain before publishing your first work or collection.'
         )}
       </p>
       <p>

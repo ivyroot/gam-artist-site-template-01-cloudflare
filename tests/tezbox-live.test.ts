@@ -243,7 +243,7 @@ describe.skipIf(!settings.enabled)('live TezBox GAM + actual Worker routes', () 
     const data = (await (await call('/api/catalog')).json()) as any;
     expect(data.reviews[0].comment).toBe('Real local chain ✓');
   });
-  it('handles a collection-only license, current membership, and on-chain removal', async () => {
+  it('handles a collection-only license, current membership, and onchain removal', async () => {
     const listing: Work = { ...work, id: '1', title: 'Collection only', active: false };
     const coll: Work = {
       id: '0',

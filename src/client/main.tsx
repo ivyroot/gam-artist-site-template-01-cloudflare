@@ -956,7 +956,7 @@ function Downloads({
           </a>
           <div className="verify">
             <h2>Verify your artwork.</h2>
-            <p>Compare the output below with the hash published on-chain.</p>
+            <p>Compare the output below with the hash published onchain.</p>
             <code className="hash">{result.file.hash}</code>
             {(data.config.explorer || data.config.indexer) && (
               <p>
@@ -1010,11 +1010,11 @@ function ArtistAccount({
             const r = await api(inventoryApi('prepare/name'), { name });
             const hash = await send(data.config, r.transactions, setNotice, 'publish');
             confirmed();
-            setNotice(`Transaction confirmed (${hash}). Checking your on-chain Artist Name…`);
+            setNotice(`Transaction confirmed (${hash}). Checking your onchain Artist Name…`);
             await reload();
           })
         }
-        verified={() => setNotice('Artist Name verified on-chain.')}
+        verified={() => setNotice('Artist Name verified onchain.')}
       />
       <EmergencyBrake
         key={JSON.stringify([data.config.chainId, data.config.contract, data.config.artist])}
@@ -1612,7 +1612,7 @@ function Inventory({
                 {!locked &&
                   !websiteRegistered &&
                   'Website registration must be confirmed before publishing. You can prepare files and details now. '}
-                On-chain writes require wallet approval and network fees. Public pages update after
+                Onchain writes require wallet approval and network fees. Public pages update after
                 confirmed events are indexed.
               </p>
             </form>

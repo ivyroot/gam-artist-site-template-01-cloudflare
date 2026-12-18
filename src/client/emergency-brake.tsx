@@ -76,7 +76,7 @@ export function EmergencyBrake({
               <dd>{chainId}</dd>
             </dl>
             <p>
-              Your on-chain name, website URLs, listings, collections and collection membership
+              Your onchain name, website URLs, listings, collections and collection membership
               freeze forever. To pause sales temporarily, turn off sales on individual works or
               collections instead.
             </p>

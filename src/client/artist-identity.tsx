@@ -7,6 +7,46 @@ export function nameChange(draft: string, current: string) {
   return { name, bytes, valid: !!name && name !== current && bytes <= artistNameLimit };
 }
 
+function ArtistWallet({ address }: { address: string }) {
+  const [status, setStatus] = useState<'idle' | 'copied' | 'failed'>('idle');
+  useEffect(() => {
+    if (status !== 'copied') return;
+    const timer = setTimeout(() => setStatus('idle'), 2500);
+    return () => clearTimeout(timer);
+  }, [status]);
+
+  return (
+    <span>
+      Artist wallet ·{' '}
+      <button
+        type="button"
+        className="copy-address"
+        title="Copy full wallet address"
+        aria-label={`Copy artist wallet address ${address}`}
+        onClick={async () => {
+          try {
+            await navigator.clipboard.writeText(address);
+            setStatus('copied');
+          } catch {
+            setStatus('failed');
+          }
+        }}
+      >
+        {short(address)}
+      </button>
+      <span role="status">
+        {status === 'copied' && ' Copied!'}
+        {status === 'failed' && (
+          <>
+            {' '}
+            Copy manually: <span className="manual-address">{address}</span>
+          </>
+        )}
+      </span>
+    </span>
+  );
+}
+
 export function ArtistIdentity({
   data,
   busy,
@@ -43,19 +83,18 @@ export function ArtistIdentity({
       </p>
       <div className="identity-current">
         {unavailable ? (
-          <span role="status">Couldn’t read your on-chain Artist Name.</span>
+          <span role="status">Couldn’t read your onchain Artist Name.</span>
         ) : current ? (
           <>
             <bdi className="identity-name">{current}</bdi>
-            <span className="identity-registered">
-              ✓ Artist Name set on-chain
+            <span>
+              Artist Name set
               {data.artistNameUpdatedAt && (
                 <>
-                  {' · '}
+                  {' '}
                   <time dateTime={data.artistNameUpdatedAt}>
                     {new Date(data.artistNameUpdatedAt).toLocaleDateString('en-US', {
                       dateStyle: 'long',
-                      timeZone: 'UTC',
                     })}
                   </time>
                 </>
@@ -65,13 +104,11 @@ export function ArtistIdentity({
         ) : (
           <span>No Artist Name registered yet.</span>
         )}
-        <span>
-          Artist wallet · <span title={data.config.artist}>{short(data.config.artist)}</span>
-        </span>
+        <ArtistWallet key={data.config.artist} address={data.config.artist} />
       </div>
       {pending && (
         <p role="status">
-          Transaction confirmed. Waiting to verify <bdi>{pending}</bdi> on-chain. You don’t need to
+          Transaction confirmed. Waiting to verify <bdi>{pending}</bdi> onchain. You don’t need to
           submit again.
         </p>
       )}

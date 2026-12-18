@@ -6,7 +6,7 @@ Back up original R2 objects, the public preview bucket, and D1. Chain-derived ev
 
 Use Cloudflare's supported D1 export/restore and R2 object-copy tools for your account. Test restoration in a separate Worker with separate bindings before relying on the backup. Never point a preview build at production resources. Do not include cookies, session tokens, private object keys, signing secrets, or wallet signatures in log exports.
 
-Rotate `SESSION_SECRET` using Cloudflare's runtime secrets mechanism or `cf deploy --secrets-file` with an ignored file. Rotation invalidates all current cookies. Existing on-chain licenses remain valid; buyers sign in again. Clean up the old ignored secret file when no longer needed.
+Rotate `SESSION_SECRET` using Cloudflare's runtime secrets mechanism or `cf deploy --secrets-file` with an ignored file. Rotation invalidates all current cookies. Existing onchain licenses remain valid; buyers sign in again. Clean up the old ignored secret file when no longer needed.
 
 ## Emergency Brake
 
@@ -26,7 +26,7 @@ Use a separate identity and separate site data for future sales. Changing a
 configuration cannot migrate licenses or retrofit immutable legacy contracts.
 On an unavailable or incompatible status view, the template locks publication
 and checkout while retaining buyer verification. Verify the configured RPC and
-ABI before diagnosing a retirement. A site lock alone cannot stop on-chain sales.
+ABI before diagnosing a retirement. A site lock alone cannot stop onchain sales.
 
 ## Failure recovery
 
@@ -40,7 +40,7 @@ ABI before diagnosing a retirement. A site lock alone cannot stop on-chain sales
 | Upload part failed                          | The browser aborts that multipart attempt; retry the upload. R2 also expires incomplete multipart uploads. No published originals are auto-deleted.                  |
 | Worker crashed after multipart completion   | The completion handler can hash the already committed object on retry while its upload record exists. Inspect admin status/file catalog before starting over.        |
 | Download denied after collection change     | Verify current membership and the buyer's direct or collection license; local metadata cannot override the chain.                                                    |
-| Missing object or hash/catalog mismatch     | Restore the exact original and catalog row from backup. Do not change the on-chain hash or silently serve another export.                                            |
+| Missing object or hash/catalog mismatch     | Restore the exact original and catalog row from backup. Do not change the onchain hash or silently serve another export.                                             |
 | Expired buyer session                       | Sign in again. Version 1 allows unlimited reauthentication and licensed redownloads.                                                                                 |
 
 ## Inventory access
@@ -49,12 +49,12 @@ Open the custom URL stored in the active mode’s `inventoryPage` in `site.confi
 
 ## Domain migration
 
-After retirement the on-chain URL is frozen. Maintain the registered domain.
+After retirement the onchain URL is frozen. Maintain the registered domain.
 The following URL update procedure applies only before retirement.
 
 Copy R2 objects/previews and restore D1 into the replacement infrastructure. Keep the artist wallet, contract, chain, website ID, and private file mapping. Set the new canonical origin, deploy with a fresh secret, and verify an existing licensed buyer can download exact matching bytes. Update `set_website` with the existing website ID and new URL using the artist wallet. Cookies do not migrate; users sign in on the new host.
 
-A new artist wallet is a new on-chain identity and requires a separate deployment. Changing configuration does not transfer listings or licenses.
+A new artist wallet is a new onchain identity and requires a separate deployment. Changing configuration does not transfer listings or licenses.
 
 ## Costs and limits
 

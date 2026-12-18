@@ -27,20 +27,24 @@ const render = (
     />,
   );
 
+it('offers the full artist wallet address for copying behind a short label', () => {
+  const html = render('Studio');
+  expect(html).toContain('aria-label="Copy artist wallet address tz1ArtistAddress"');
+  expect(html).toContain('>tz1Art…ress</button>');
+});
 it('shows the registered name as text until the artist edits it', () => {
   const html = render("fg&3😍'!");
   expect(html).toContain('fg&amp;3😍');
-  expect(html).toContain('✓ Artist Name set on-chain</span>');
+  expect(html).toContain('Artist Name set</span>');
   expect(html).not.toContain('<time');
   expect(html).toContain('>Artist Name</h2>');
   expect(html).toContain('Edit Artist Name');
   expect(html).not.toContain('<input');
 });
-it('shows the last name change in UTC', () => {
-  const html = render('Studio', false, '2026-06-12T00:05:00.000Z');
-  expect(html).toContain(
-    '✓ Artist Name set on-chain · <time dateTime="2026-06-12T00:05:00.000Z">June 12, 2026</time>',
-  );
+it.each([0, 23])('shows the local calendar date at hour %i and preserves the timestamp', (hour) => {
+  const timestamp = new Date(2026, 5, 11, hour, 30).toISOString();
+  const html = render('Studio', false, timestamp);
+  expect(html).toContain(`Artist Name set <time dateTime="${timestamp}">June 11, 2026</time>`);
 });
 it('distinguishes a missing registration from a failed lookup', () => {
   expect(render(null)).toContain('Set Artist Name');
