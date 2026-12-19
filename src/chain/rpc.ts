@@ -113,7 +113,7 @@ export async function licenses(
   );
   const values = nats(result);
   if (values.length !== 3) throw new HttpError(503, 'Unexpected GAM license view response.');
-  return { personal: values[0], commercial: values[1], purchased_at_level: values[2] };
+  return { personal: values[0], exhibition: values[1], purchased_at_level: values[2] };
 }
 export async function isBraked(c: SiteConfig, block: string) {
   const r = await view(c, 'is_braked', { string: c.artist }, block);

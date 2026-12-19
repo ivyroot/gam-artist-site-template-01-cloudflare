@@ -28,7 +28,7 @@ export function project(
         description: text(p.description),
         item_type: kind === 'listing' ? text(p.item_type) : undefined,
         personal_price: String(p.personal_price),
-        commercial_price: String(p.commercial_price),
+        exhibition_price: String(p.exhibition_price),
         active: p.active,
         website_id: String(p.website_id),
         file_hash: p.file_hash,

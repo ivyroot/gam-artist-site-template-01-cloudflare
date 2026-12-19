@@ -298,7 +298,7 @@ function WorkEditor({
     description: '',
     item_type: 'Digital art',
     personal_price: '1000000',
-    commercial_price: '5000000',
+    exhibition_price: '5000000',
     website_id: data.config.websiteId,
     active: true,
     members: [],
@@ -486,7 +486,7 @@ function WorkEditor({
         </label>
         <div className="two">
           <label>
-            Personal price · tez
+            Personal Display price · tez
             <input
               key={`p-${w.kind}-${w.id}`}
               defaultValue={tez(w.personal_price)}
@@ -504,15 +504,15 @@ function WorkEditor({
             />
           </label>
           <label>
-            Commercial price · tez
+            Exhibition Display price · tez
             <input
               key={`c-${w.kind}-${w.id}`}
-              defaultValue={tez(w.commercial_price)}
+              defaultValue={tez(w.exhibition_price)}
               inputMode="decimal"
               onInput={(e) => e.currentTarget.setCustomValidity('')}
               onBlur={(e) => {
                 try {
-                  change('commercial_price', mutez(e.target.value));
+                  change('exhibition_price', mutez(e.target.value));
                   e.target.setCustomValidity('');
                 } catch {
                   e.target.setCustomValidity('Enter a valid tez price.');

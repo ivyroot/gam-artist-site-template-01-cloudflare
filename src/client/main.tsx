@@ -218,7 +218,7 @@ function App() {
           <br />
           <small>Display licenses on Tezos · Downloads delivered here.</small>
           <br />
-          <a href="/terms">Personal and commercial use terms</a>
+          <a href="/terms">Personal Display and Exhibition Display terms</a>
         </div>
       </footer>
     </>
@@ -271,7 +271,7 @@ function Home({ data }: { data: Catalog }) {
               {type}
             </button>
           ))}
-          <span>PERSONAL & COMMERCIAL LICENSES</span>
+          <span>PERSONAL DISPLAY & EXHIBITION DISPLAY</span>
         </div>
         {visible.length ? (
           <div className="grid">
@@ -383,7 +383,7 @@ function Card({
   index?: number;
   braked: Catalog['braked'];
 }) {
-  const price = BigInt(w.personal_price) > 0n ? w.personal_price : w.commercial_price;
+  const price = BigInt(w.personal_price) > 0n ? w.personal_price : w.exhibition_price;
   return (
     <a className="card" href={href(w)}>
       <div className={`art art-${index % 4}`}>
@@ -427,13 +427,14 @@ function Detail({ work: w, data, user, busy, act, signIn, setNotice }: Common & 
     [comment, setComment] = useState('');
   const [acceptedTerms, setAcceptedTerms] = useState('');
   const terms = data.licenseTerms ?? '';
+  const tierName = tier === 'personal' ? 'Personal Display' : 'Exhibition Display';
   const termsKey = JSON.stringify([w?.kind, w?.id, tier, terms]);
   const termsAccepted = Boolean(terms.trim() && acceptedTerms === termsKey);
   const [ownership, setOwnership] = useState<{
     key: string;
     access: boolean;
     viaCollection: boolean;
-    license: { personal: string; commercial: string };
+    license: { personal: string; exhibition: string };
   } | null>(null);
   const [confirmedPurchase, setConfirmedPurchase] = useState('');
   const ownershipKey = JSON.stringify([
@@ -467,7 +468,7 @@ function Detail({ work: w, data, user, busy, act, signIn, setNotice }: Common & 
         <a href="/">Back to works</a>
       </section>
     );
-  const price = tier === 'personal' ? w.personal_price : w.commercial_price;
+  const price = tier === 'personal' ? w.personal_price : w.exhibition_price;
   const collections = data.works.filter(
     (c) => c.kind === 'collection' && c.members?.includes(w.id) && c.active,
   );
@@ -503,8 +504,8 @@ function Detail({ work: w, data, user, busy, act, signIn, setNotice }: Common & 
               </h2>
               {currentOwnership && !currentOwnership.viaCollection && (
                 <p>
-                  Your display licenses: {currentOwnership.license.personal} personal ·{' '}
-                  {currentOwnership.license.commercial} commercial.
+                  Your display licenses: {currentOwnership.license.personal} Personal Display ·{' '}
+                  {currentOwnership.license.exhibition} Exhibition Display.
                 </p>
               )}
               <a
@@ -536,20 +537,27 @@ function Detail({ work: w, data, user, busy, act, signIn, setNotice }: Common & 
                 className={tier === 'personal' ? 'active' : ''}
                 onClick={() => setTier('personal')}
               >
-                Personal display
+                Personal Display
               </button>
               <button
-                className={tier === 'commercial' ? 'active' : ''}
-                onClick={() => setTier('commercial')}
+                className={tier === 'exhibition' ? 'active' : ''}
+                onClick={() => setTier('exhibition')}
               >
-                Commercial display
+                Exhibition Display
               </button>
             </div>
             <div id="license-terms">
-              <h3>{tier === 'personal' ? 'Personal' : 'Commercial'} use terms</h3>
+              <h3>{tierName}</h3>
               <p>
-                The Shared License Terms and the {tier === 'personal' ? 'Personal' : 'Commercial'}{' '}
-                Use Tier apply to this purchase.
+                {tier === 'personal'
+                  ? 'Enjoy artwork on your own screens for personal, nonbusiness purposes. Family and guests can enjoy it with you at home.'
+                  : 'Exhibit artwork on screens in physical spaces you operate, including offices, shops, galleries, museums, and ticketed exhibitions. Includes Personal Display rights.'}
+              </p>
+              <p>
+                <strong>Both licenses are for in-person viewing.</strong> Each license covers one
+                screen at a time. Neither permits publishing the artwork itself online, exhibiting
+                it in a virtual gallery, broadcasting or streaming it to remote viewers, or
+                incorporating it into other works, advertising, or products.
               </p>
               <details>
                 <summary>Read the full display license</summary>
@@ -567,7 +575,7 @@ function Detail({ work: w, data, user, busy, act, signIn, setNotice }: Common & 
                     checked={termsAccepted}
                     onChange={(e) => setAcceptedTerms(e.target.checked ? termsKey : '')}
                   />
-                  I agree to the Shared License Terms and the {tier} Use Tier for this purchase.
+                  I agree to the Shared License Terms and the {tierName} Tier for this purchase.
                 </label>
               )}
             </div>
@@ -599,14 +607,14 @@ function Detail({ work: w, data, user, busy, act, signIn, setNotice }: Common & 
               }
               onClick={() =>
                 act(async () => {
-                  if (!termsAccepted) throw new Error('Review and accept the use terms first.');
+                  if (!termsAccepted) throw new Error('Review and accept the license terms first.');
                   const current = await api<Catalog>('/api/catalog');
                   if (current.braked !== false) throw new Error(saleStatus(current.braked));
                   if (current.licenseTerms !== terms) {
                     setAcceptedTerms('');
                     location.reload();
                     throw new Error(
-                      'The use terms have changed. Review them again before purchasing.',
+                      'The license terms have changed. Review them again before purchasing.',
                     );
                   }
                   await send(

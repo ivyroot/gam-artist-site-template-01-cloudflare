@@ -13,7 +13,7 @@ const work: Work = {
   active: true,
   description: '',
   personal_price: '1000000',
-  commercial_price: '0',
+  exhibition_price: '0',
   website_id: '0',
 };
 const works: Work[] = [

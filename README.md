@@ -2,7 +2,7 @@
 
 An artist-owned website and Tezos DApp, built for Cloudflare Workers with Static Assets, D1, and private R2 storage. Each deployment serves one artist and the shared GAM contract. The artist receives purchases directly; this template never stores wallet keys.
 
-**Compatibility** — Use a GAM contract with the Emergency Brake ABI. The earlier live TezBox results predate this change. Artist and canonical network settings are intentionally blank. All contract addresses and chain IDs, including local-dev, are intentionally blank in the example; supply your own sandbox identity in the ignored working file. No Cloudflare deployment is bundled. Finish browser-wallet and fresh-account deployment checks in [deployment](docs/deployment.md) before selling work.
+**Compatibility** — Use a GAM contract with the Emergency Brake and Exhibition Display ABI (`exhibition_price` in listing and collection events). Apply migration `0005_exhibition_prices.sql` to update saved drafts and cached events before starting the new Worker. For local data run `npm run db:local`. The earlier live TezBox results predate this change. Artist and canonical network settings are intentionally blank. All contract addresses and chain IDs, including local-dev, are intentionally blank in the example; supply your own sandbox identity in the ignored working file. No Cloudflare deployment is bundled. Finish browser-wallet and fresh-account deployment checks in [deployment](docs/deployment.md) before selling work.
 
 ## Run locally
 
@@ -31,7 +31,7 @@ The sample artworks have high-resolution JPEG originals for delivery and smaller
 ## What is implemented
 
 - Responsive catalog, artwork and collection pages, license prices, quantities, reviews, and a wallet-linked library.
-- Static display license at `/terms`, with shared terms and personal/commercial tiers acknowledged before purchase. Edit the plain-text Markdown source in `public/terms.md` and rebuild/redeploy; `/terms.md` provides the identical text for download. GAM records the license purchase without the terms text or an acceptance receipt.
+- Static display license at `/terms`, with shared terms and Personal Display and Exhibition Display tiers acknowledged before purchase. Edit the plain-text Markdown source in `public/terms.md` and update the checkout summary in `src/client/main.tsx` before rebuilding and redeploying. `/terms.md` provides the identical text for download. GAM records the license purchase without the terms text or an acceptance receipt.
 - All eight canonical public/metadata/download routes from the GAM whitepaper, plus artist admin and buyer APIs.
 - Wallet transactions using the actual GAM parameter layout, integer mutez arithmetic, and UTF-8 bytes.
 - One-time signed wallet challenges, host-only signed session cookies, role checks, origin checks, rate limits, and logout revocation.

@@ -8,11 +8,17 @@ it('renders shared terms, both tiers, and the screen limit with a plain-text dow
   const html = renderToStaticMarkup(<SiteLicenseTerms terms={terms} />);
   expect(html).toContain('href="/terms.md"');
   expect(html).toContain('<h3>Shared License Terms</h3>');
-  expect(html).toContain('<h3>Personal Use Tier</h3>');
-  expect(html).toContain('<h3>Commercial Use Tier</h3>');
+  expect(html).toContain('<h3>Personal Display Tier</h3>');
+  expect(html).toContain('<h3>Exhibition Display Tier</h3>');
   expect(html).toContain(
     '<strong>One purchased license permits display on one screen at a time.</strong>',
   );
+  expect(html).toContain('Both licenses are for in-person viewing.');
+  expect(html).toContain('Both free and ticketed exhibitions are covered.');
+  expect(html).toContain('Publish the artwork itself online');
+  expect(html).toContain('virtual gallery');
+  expect(html).toContain('Broadcast or stream the artwork to remote viewers');
+  expect(html).toContain('Incorporate the artwork into another creative work');
   expect(html).toContain('<ul><li>');
   expect(html).not.toContain('**');
 });

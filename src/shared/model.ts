@@ -1,5 +1,5 @@
 export type Kind = 'listing' | 'collection';
-export type Tier = 'personal' | 'commercial';
+export type Tier = 'personal' | 'exhibition';
 export interface Work {
   id: string;
   kind: Kind;
@@ -7,7 +7,7 @@ export interface Work {
   description: string;
   item_type?: string;
   personal_price: string;
-  commercial_price: string;
+  exhibition_price: string;
   active: boolean;
   website_id: string;
   file_hash?: string;

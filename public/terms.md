@@ -1,12 +1,12 @@
 # Artwork Display License Terms
 
-These terms apply to every artwork and collection purchased through this website using the Global Art Market (GAM) smart contract on Tezos. Your purchase is governed by the Shared License Terms below and the section for your purchased tier: Personal Use or Commercial Use.
+These terms apply to every artwork and collection purchased through this website using the Global Art Market (GAM) smart contract on Tezos. Your purchase is governed by the Shared License Terms below and the section for your purchased tier: Personal Display or Exhibition Display.
 
 ## Shared License Terms
 
 ### 1. Your license and the artist’s copyright
 
-“The artist” means the artist offering the artwork through this website. “You” means the individual or business purchasing the license. If you purchase on behalf of a business, you must have authority to do so, and that business is the license holder.
+“The artist” means the artist offering the artwork through this website. “You” means the individual or organization purchasing the license. If you purchase on behalf of an organization, you must have authority to do so, and that organization is the license holder.
 
 Your purchase grants you a nonexclusive, non-transferable license to download the original artwork files made available with your purchase and display the artwork within your purchased tier and quantity.
 
@@ -15,6 +15,8 @@ The artist retains copyright. Buying a license or downloading a file does not tr
 Your display license has no scheduled expiry and may be used worldwide, subject to these terms and applicable law.
 
 ### 2. What one license covers
+
+**Both licenses are for in-person viewing.** You may display the artwork on physical screens for people present at the location of those screens. You may manage the screens over the internet provided the artwork remains accessible only for permitted display.
 
 **One purchased license permits display on one screen at a time.** Each additional license adds one simultaneous screen.
 
@@ -26,7 +28,7 @@ Each physical screen counts separately, including screens that mirror the same i
 
 Storing files does not count as displaying them. You may keep copies on devices and in private storage or backups as reasonably needed for permitted display.
 
-Additional quantities expand your display capacity. They do not allow you to share files or extend your license to another person or business. Personal Use quantities cannot be used to increase Commercial Use display capacity.
+Additional quantities expand your display capacity. They do not allow you to share files or extend your license to another person or organization. Only Exhibition Display licenses count toward your exhibition screen limit.
 
 ### 3. Downloads and collections
 
@@ -59,13 +61,15 @@ Separate on-screen credit is optional. You must not claim authorship or suggest 
 Neither tier permits you to:
 
 - Sell, resell, give away, publish, or otherwise redistribute artwork files or copies, including resized, cropped, or converted copies.
-- Transfer, rent, or sublicense the license, or let another person or business use it independently.
-- Use the artwork on merchandise or incorporate it into products, packaging, apps, templates, or other items offered to others.
+- Transfer, rent, or sublicense the license, or let another person or organization use it independently.
+- Incorporate the artwork into another creative work, film, television production, advertisement, product, packaging, app, template, or merchandise.
 - Use the artwork in advertising campaigns, promotional materials, or branding.
-- Publish the artwork on websites or social media, broadcast it, or make the files publicly accessible.
+- Publish the artwork itself online, including on websites or social media, or make the files publicly accessible.
+- Exhibit the artwork in a virtual gallery, online exhibition, or virtual environment.
+- Broadcast or stream the artwork to remote viewers.
 - Claim that you created the artwork.
 
-Commercial uses beyond the display rights granted under the Commercial Use tier require separate written permission from the artist.
+Uses beyond the display rights granted by your license require separate written permission from the artist.
 
 These restrictions do not remove rights or exceptions that applicable law gives you independently of this license.
 
@@ -83,27 +87,18 @@ Changes apply to future purchases. They do not retroactively reduce rights alrea
 
 The permissions granted here apply only to uses that comply with these terms. Nothing in these terms excludes or limits consumer rights or other rights that applicable law does not allow the artist to exclude or limit.
 
-## Personal Use Tier
+## Personal Display Tier
 
-The Personal Use tier is for an individual purchasing artwork for their own private, noncommercial display.
+Personal Display covers an individual’s enjoyment of artwork on screens they personally control. Your household members and guests may enjoy the artwork with you at home.
 
-You may display the artwork on devices and screens you personally control, including in your home. Your household members and personal guests may view it there.
+Display in a workplace or for a business purpose requires Exhibition Display or separate written permission from the artist. This includes offices open only to employees.
 
-This tier does not permit display in business premises or for a business purpose. Those uses require the Commercial Use tier or separate written permission from the artist.
+## Exhibition Display Tier
 
-Your display remains subject to the quantity limits and all other Shared License Terms above.
+Exhibition Display includes Personal Display rights and allows you to exhibit the artwork on screens you control in physical spaces you operate. These include offices, shops, hotels, restaurants, galleries, and museums. Both free and ticketed exhibitions are covered.
 
-## Commercial Use Tier
+Your staff may handle the files on your behalf solely to arrange permitted display. They receive no independent license and must not take copies for their own use.
 
-The Commercial Use tier includes:
+The license does not extend to a different person or organization, including a separately operated affiliate, franchisee, or customer.
 
-- Private, noncommercial display on devices and screens you personally control, including in your home if you are an individual purchaser.
-- Display as visual art on screens you control in business premises you operate, such as offices, shops, hotels, and restaurants.
-
-Employees, customers, guests, and other visitors may view the artwork on those business screens. This permission covers decorative and ambient display. Advertising, promotional use, and branding require separate written permission from the artist.
-
-Your employees may handle the files on your behalf solely to arrange permitted display. They receive no independent license and must not take copies for their own use.
-
-The license does not extend to a different person or business, including a separately operated affiliate, franchisee, or customer.
-
-Your purchased screen quantity is shared across all your permitted personal and business display. All other Shared License Terms above also apply.
+Your Exhibition Display screen limit is shared across personal viewing and exhibitions. All other Shared License Terms above also apply.

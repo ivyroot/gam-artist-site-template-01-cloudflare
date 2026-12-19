@@ -3,8 +3,8 @@ import { nat, type Catalog, type Kind } from '../shared/model';
 import { session } from './auth';
 import { catalog, getWork } from './catalog';
 import { config, ensure, json, type Env } from './env';
-const has = (l: { personal: string; commercial: string }) =>
-  BigInt(l.personal) > 0n || BigInt(l.commercial) > 0n;
+const has = (l: { personal: string; exhibition: string }) =>
+  BigInt(l.personal) > 0n || BigInt(l.exhibition) > 0n;
 export async function entitled(data: Catalog, buyer: string, id: string, block: string) {
   if (has(await licenses(data.config, buyer, 'listing', id, block))) return true;
   for (const c of data.works.filter((w) => w.kind === 'collection' && w.members?.includes(id))) {

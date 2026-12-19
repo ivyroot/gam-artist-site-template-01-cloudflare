@@ -32,7 +32,7 @@ export const setItem = (cid: string, lid: string, included: boolean) =>
 export function setWork(w: Work): Transaction {
   const prices = [
     int(w.personal_price),
-    int(w.commercial_price),
+    int(w.exhibition_price),
     int(w.website_id),
     bool(w.active),
   ];

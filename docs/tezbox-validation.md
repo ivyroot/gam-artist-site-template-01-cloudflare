@@ -15,7 +15,7 @@ Validated November 10, 2026 (America/Chicago) against the already running local 
 
 The five live integration tests passed against the same existing deployment using the **production RPC catalog reader**, with `catalogSource: "rpc"` and an empty `indexer`. Registration and publication use the authenticated Inventory preparation routes. No test code inserts emitted events into D1; after three confirmations, the real bounded sync scans actual block receipts, including optimized Michelson payloads.
 
-The run covered website/name registration, original upload and SHA-256 verification, publication, repeated personal purchases and exact payouts, commercial purchase, reviews, sale closure with retained downloads, collection licenses, and removal of collection membership. Historical scanning starts before the first operation of each fresh temporary artist. Five integration tests passed; the fast suite also covers source parity, migration compatibility, resume/retry, partial TzKT pages, lock contention, missing receipts, chain reset, reorganization, and catch-up guards.
+The run covered website/name registration, original upload and SHA-256 verification, publication, repeated purchases of the first tier and exact payouts, a purchase of the second tier, reviews, sale closure with retained downloads, collection licenses, and removal of collection membership. Historical scanning starts before the first operation of each fresh temporary artist. Five integration tests passed; the fast suite also covers source parity, migration compatibility, resume/retry, partial TzKT pages, lock contention, missing receipts, chain reset, reorganization, and catch-up guards.
 
 An isolated `npm run dev` server was also verified with local D1/R2 and no indexer: the local scheduled driver advanced the RPC checkpoint automatically and reported `complete: true` without an Inventory sync request. The example itself contains no chain ID or contract address; the addresses documented here identify only this validation’s deployment.
 
@@ -34,8 +34,8 @@ Override `TEZBOX_RPC` and `TEZBOX_GAM_ADDRESS` if the sandbox is restarted or a 
 
 1. Register an Artist Name and website using the template's transaction builders.
 2. Authenticate the artist with a genuine signed challenge, upload an original through Worker multipart endpoints into local R2, compute its SHA-256 on the server, and publish a listing with that exact hash. Check its actual emitted event in the catalog.
-3. Buy two personal licenses, buy another at full price, verify the count is three, check the artist received the exact 3,000 mutez, and download the original through the Worker. Recompute the downloaded SHA-256 and compare it with the published hash.
-4. Buy an independent commercial license, post a review after the block gate, close the listing, and verify the existing buyer can still download.
+3. Buy two Personal Display licenses, buy another at full price, verify the count is three, check the artist received the exact 3,000 mutez, and download the original through the Worker. Recompute the downloaded SHA-256 and compare it with the published hash.
+4. Buy an independent Exhibition Display license, post a review after the block gate, close the listing, and verify the existing buyer can still download.
 5. Create a collection-only work, buy a collection license, verify delivery through current membership, remove the member onchain, and verify the Worker now denies that collection-derived download.
 
 ## Test transport and limits

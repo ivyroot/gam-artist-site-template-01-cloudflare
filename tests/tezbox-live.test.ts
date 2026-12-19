@@ -202,7 +202,7 @@ describe.skipIf(!settings.enabled)('live TezBox GAM + actual Worker routes', () 
       description: 'An integration test original.',
       item_type: 'text',
       personal_price: '1000',
-      commercial_price: '5000',
+      exhibition_price: '5000',
       website_id: '0',
       active: true,
       file_hash: file.hash,
@@ -214,7 +214,7 @@ describe.skipIf(!settings.enabled)('live TezBox GAM + actual Worker routes', () 
     expect(catalog.works[0]).toMatchObject({ title: work.title, file_hash: file.hash, id: '0' });
     expect((await call('/download/0/file', undefined, buyerCookie)).status).toBe(403);
   });
-  it('purchases personal licenses twice at full price, pays artist, and streams matching original bytes', async () => {
+  it('purchases Personal Display licenses twice at full price, pays artist, and streams matching original bytes', async () => {
     const before = await asArtist.tz.getBalance(artistAddress);
     await transact(asBuyer, [purchase(artistAddress, 'listing', '0', 'personal', '2', '1000')]);
     await transact(asBuyer, [purchase(artistAddress, 'listing', '0', 'personal', '1', '1000')]);
@@ -228,10 +228,10 @@ describe.skipIf(!settings.enabled)('live TezBox GAM + actual Worker routes', () 
       work.file_hash,
     );
   });
-  it('keeps commercial independent, supports review, and preserves access after sale closes', async () => {
-    await transact(asBuyer, [purchase(artistAddress, 'listing', '0', 'commercial', '1', '5000')]);
+  it('keeps Exhibition Display independent, supports review, and preserves access after sale closes', async () => {
+    await transact(asBuyer, [purchase(artistAddress, 'listing', '0', 'exhibition', '1', '5000')]);
     const l = await readLicense('listing', '0');
-    expect([l.personal, l.commercial]).toEqual(['3', '1']);
+    expect([l.personal, l.exhibition]).toEqual(['3', '1']);
     const level = (await asBuyer.rpc.getBlockHeader()).level;
     while ((await asBuyer.rpc.getBlockHeader()).level <= level)
       await new Promise((r) => setTimeout(r, 500));
@@ -251,7 +251,7 @@ describe.skipIf(!settings.enabled)('live TezBox GAM + actual Worker routes', () 
       title: 'Live collection',
       description: 'Local test',
       personal_price: '2000',
-      commercial_price: '0',
+      exhibition_price: '0',
       website_id: '0',
       active: false,
     };

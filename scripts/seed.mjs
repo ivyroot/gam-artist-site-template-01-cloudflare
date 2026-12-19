@@ -45,7 +45,7 @@ if (!process.argv.includes('--clear')) {
       item_type: hex(type),
       description: hex(description),
       personal_price: price,
-      commercial_price: '10000000',
+      exhibition_price: '10000000',
       website_id: 0,
       website_url: c.origin,
       active: true,
@@ -59,7 +59,7 @@ if (!process.argv.includes('--clear')) {
     title: hex('Collected Examples: Shape and Quiet Attention'),
     description: hex('Three studies in shape and quiet attention.'),
     personal_price: '4000000',
-    commercial_price: '25000000',
+    exhibition_price: '25000000',
     website_id: 0,
     active: true,
   };

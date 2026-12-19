@@ -94,7 +94,7 @@
                         },
                         {
                           "prim": "unit",
-                          "annots": ["%commercial"]
+                          "annots": ["%exhibition"]
                         }
                       ]
                     },
@@ -171,7 +171,7 @@
                                   "args": [
                                     {
                                       "prim": "mutez",
-                                      "annots": ["%commercial_display_price"]
+                                      "annots": ["%exhibition_display_price"]
                                     },
                                     {
                                       "prim": "pair",
@@ -240,7 +240,7 @@
                                           "args": [
                                             {
                                               "prim": "mutez",
-                                              "annots": ["%commercial_display_price"]
+                                              "annots": ["%exhibition_display_price"]
                                             },
                                             {
                                               "prim": "pair",

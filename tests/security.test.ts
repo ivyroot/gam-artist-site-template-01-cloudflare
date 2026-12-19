@@ -1,3 +1,4 @@
+import priceMigration from '../migrations/0005_exhibition_prices.sql?raw';
 import termsMigration from '../migrations/0004_site_license_terms.sql?raw';
 import promoMigration from '../migrations/0003_promo_files.sql?raw';
 import { beforeAll, beforeEach, describe, it, expect, vi } from 'vitest';
@@ -151,7 +152,7 @@ describe('authentication and routing', () => {
     expect((await call('/api/session')).headers.get('Access-Control-Allow-Origin')).toBeNull();
   });
 });
-function rpcLicense(personal = '1', commercial = '0', braked = false) {
+function rpcLicense(personal = '1', exhibition = '0', braked = false) {
   vi.mocked(fetch).mockImplementation(async (input, init) => {
     const url = String(input);
     if (url.endsWith('/chain_id')) return Response.json('NetTest');
@@ -160,7 +161,7 @@ function rpcLicense(personal = '1', commercial = '0', braked = false) {
       return Response.json({ data: { prim: braked ? 'True' : 'False' } });
     if (url.endsWith('/run_script_view'))
       return Response.json({
-        data: { prim: 'Pair', args: [{ int: personal }, { int: commercial }, { int: '80' }] },
+        data: { prim: 'Pair', args: [{ int: personal }, { int: exhibition }, { int: '80' }] },
       });
     throw new Error('Unexpected RPC request ' + url);
   });
@@ -177,7 +178,7 @@ async function seedWork() {
         description: '',
         item_type: utf8Hex('image'),
         personal_price: 1000000,
-        commercial_price: 0,
+        exhibition_price: 0,
         website_id: 0,
         active: false,
         file_hash: hash,
@@ -200,7 +201,7 @@ describe('private delivery', () => {
     expect(await owned.json()).toMatchObject({
       access: true,
       viaCollection: false,
-      license: { personal: '2', commercial: '1' },
+      license: { personal: '2', exhibition: '1' },
     });
     rpcLicense('0', '0');
     expect(await (await call('/api/ownership/listing/0', undefined, cookie)).json()).toMatchObject({
@@ -275,7 +276,7 @@ describe('collection authorization', () => {
           title: utf8Hex('Collection'),
           description: '',
           personal_price: 1000,
-          commercial_price: 0,
+          exhibition_price: 0,
           website_id: 0,
           active: false,
         }),
@@ -764,11 +765,29 @@ describe('independent promotional library', () => {
   });
 });
 
+it('migrates saved draft and sample event prices once without replacing current values', async () => {
+  const old = JSON.stringify({ commercial_price: '9007199254740995', title: 'Saved' });
+  await live.DB.prepare("INSERT INTO drafts(kind,id,data) VALUES('listing','0',?)").bind(old).run();
+  await live.DB.prepare("INSERT INTO events(id,level,tag,payload) VALUES(1,0,'collection_set',?)")
+    .bind(old)
+    .run();
+  await live.DB.exec(priceMigration);
+  await live.DB.exec(priceMigration);
+  const expected = { exhibition_price: '9007199254740995', title: 'Saved' };
+  for (const query of [
+    "SELECT data FROM drafts WHERE id='0'",
+    'SELECT payload FROM events WHERE id=1',
+  ]) {
+    const row = await live.DB.prepare(query).first();
+    expect(JSON.parse(String(Object.values(row!)[0]))).toEqual(expected);
+  }
+});
+
 describe('static display license', () => {
   it('publishes the source unchanged and ignores legacy database wording', async () => {
     const { default: terms } = await import('../public/terms.md?raw');
-    await live.DB.prepare('INSERT INTO site_license_terms(site,personal,commercial) VALUES(?,?,?)')
-      .bind('legacy-site', 'Old personal terms', 'Old commercial terms')
+    await live.DB.prepare('INSERT INTO site_license_terms VALUES(?,?,?)')
+      .bind('legacy-site', 'Old personal terms', 'Old second-tier terms')
       .run();
     await seedWork();
     await live.DB.prepare("INSERT INTO drafts(kind,id,data) VALUES('listing','0',?)")
@@ -777,8 +796,8 @@ describe('static display license', () => {
     const data = (await (await call('/api/catalog')).json()) as any;
     expect(data.licenseTerms).toBe(terms);
     expect(terms).toContain('## Shared License Terms');
-    expect(terms).toContain('## Personal Use Tier');
-    expect(terms).toContain('## Commercial Use Tier');
+    expect(terms).toContain('## Personal Display Tier');
+    expect(terms).toContain('## Exhibition Display Tier');
     expect(data.works[0].long_description).toBe('Still shown');
     expect(data.works[0]).not.toHaveProperty('terms');
     const { metadata } = await import('../src/worker/catalog');
@@ -813,7 +832,7 @@ describe('static display license', () => {
           '/private-stockroom/api/license-terms',
           {
             personal: 'Replacement terms',
-            commercial: 'Replacement terms',
+            exhibition: 'Replacement terms',
           },
           cookie,
         )

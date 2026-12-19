@@ -25,7 +25,7 @@ export function validateWork(v: Work): Work {
   nat(v.id);
   nat(v.website_id);
   nat(v.personal_price);
-  nat(v.commercial_price);
+  nat(v.exhibition_price);
   ensure(typeof v.active === 'boolean', 'Choose whether the sale is open.');
   text(v.title, 300);
   ensure(v.title.trim(), 'Add a title.');
@@ -53,7 +53,7 @@ export function validateWork(v: Work): Work {
     description: v.description,
     item_type: v.item_type,
     personal_price: v.personal_price,
-    commercial_price: v.commercial_price,
+    exhibition_price: v.exhibition_price,
     website_id: v.website_id,
     active: v.active,
     file_hash: v.file_hash,

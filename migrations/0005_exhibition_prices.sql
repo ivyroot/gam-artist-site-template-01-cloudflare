@@ -1,0 +1,2 @@
+UPDATE drafts SET data=json_remove(json_set(data,'$.exhibition_price',json_extract(data,'$.commercial_price')),'$.commercial_price') WHERE json_type(data,'$.commercial_price') IS NOT NULL AND json_type(data,'$.exhibition_price') IS NULL;
+UPDATE events SET payload=json_remove(json_set(payload,'$.exhibition_price',json_extract(payload,'$.commercial_price')),'$.commercial_price') WHERE tag IN ('listed','collection_set') AND json_type(payload,'$.commercial_price') IS NOT NULL AND json_type(payload,'$.exhibition_price') IS NULL;

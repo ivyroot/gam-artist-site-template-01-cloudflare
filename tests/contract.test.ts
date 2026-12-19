@@ -9,7 +9,7 @@ const work = {
   description: 'Original',
   item_type: 'image',
   personal_price: '1000000',
-  commercial_price: '5000000',
+  exhibition_price: '5000000',
   website_id: '0',
   active: true,
   file_hash: 'ab'.repeat(32),
@@ -41,7 +41,7 @@ describe('GAM ABI and numeric safety', () => {
     expect(fromHex(utf8Hex(work.title))).toBe(work.title);
   });
   it('keeps target and tier constructors independent, charges full quantity', () => {
-    const p = purchase('tz1artist', 'collection', '9', 'commercial', '3', '5000000');
+    const p = purchase('tz1artist', 'collection', '9', 'exhibition', '3', '5000000');
     expect(p.amount).toBe('15000000');
     expect(p.value).toMatchObject({
       args: [
@@ -72,7 +72,7 @@ describe('event reconstruction', () => {
     description: utf8Hex('A work'),
     item_type: utf8Hex('image'),
     personal_price: 1000000,
-    commercial_price: 5000000,
+    exhibition_price: 5000000,
     website_id: 0,
     active: true,
     file_hash: 'ab'.repeat(32),
