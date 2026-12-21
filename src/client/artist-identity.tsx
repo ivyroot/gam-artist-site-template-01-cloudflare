@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { artistNameLimit, short, type Catalog } from '../shared/model';
+import { artistNameLimit, short, type Catalog, type SiteConfig } from '../shared/model';
 
 export function nameChange(draft: string, current: string) {
   const name = draft.trim();
@@ -7,7 +7,7 @@ export function nameChange(draft: string, current: string) {
   return { name, bytes, valid: !!name && name !== current && bytes <= artistNameLimit };
 }
 
-function ArtistWallet({ address }: { address: string }) {
+export function ArtistWallet({ address, full = false }: { address: string; full?: boolean }) {
   const [status, setStatus] = useState<'idle' | 'copied' | 'failed'>('idle');
   useEffect(() => {
     if (status !== 'copied') return;
@@ -17,7 +17,7 @@ function ArtistWallet({ address }: { address: string }) {
 
   return (
     <span>
-      Artist wallet ·{' '}
+      {full ? 'Artist Tezos Account: ' : 'Artist wallet · '}
       <button
         type="button"
         className="copy-address"
@@ -32,11 +32,12 @@ function ArtistWallet({ address }: { address: string }) {
           }
         }}
       >
-        {short(address)}
+        {full ? address : short(address)}
       </button>
       <span role="status">
         {status === 'copied' && ' Copied!'}
-        {status === 'failed' && (
+        {status === 'failed' && full && ' Copy failed. Select the address to copy manually.'}
+        {status === 'failed' && !full && (
           <>
             {' '}
             Copy manually: <span className="manual-address">{address}</span>
@@ -163,5 +164,28 @@ export function ArtistIdentity({
         )
       )}
     </section>
+  );
+}
+
+type ContractConfig = Pick<SiteConfig, 'indexer' | 'explorer' | 'contract'>;
+
+export function contractUrl({ explorer, indexer, contract }: ContractConfig) {
+  const base = explorer || indexer.replace(/\/api\./, '/');
+  return base && contract ? `${base.replace(/\/+$/, '')}/${contract}` : undefined;
+}
+
+export function GamCredit({ config }: { config: ContractConfig }) {
+  const url = config.indexer && contractUrl(config);
+  return (
+    <div>
+      Powered by{' '}
+      {url ? (
+        <a href={url} target="_blank" rel="noreferrer">
+          GAM
+        </a>
+      ) : (
+        'GAM'
+      )}
+    </div>
   );
 }

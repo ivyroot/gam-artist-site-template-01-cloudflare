@@ -1,7 +1,7 @@
 import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { expect, it, vi } from 'vitest';
-import { ArtistIdentity, nameChange } from '../src/client/artist-identity';
+import { ArtistIdentity, ArtistWallet, GamCredit, nameChange } from '../src/client/artist-identity';
 import type { Catalog } from '../src/shared/model';
 
 const render = (
@@ -57,4 +57,25 @@ it('checks trimmed UTF-8 bytes and prevents empty or redundant submissions', () 
   expect(nameChange(' ', 'A').valid).toBe(false);
   expect(nameChange('😍'.repeat(50), '').valid).toBe(true);
   expect(nameChange('😍'.repeat(51), '').valid).toBe(false);
+});
+
+it('shows the full selling address in the footer', () => {
+  const address = 'tz1VSUr8wwNhLAzempoch5d6hLRiTh8Cjcjb';
+  const html = renderToStaticMarkup(<ArtistWallet address={address} full />);
+  expect(html).toContain('Artist Tezos Account: <button');
+  expect(html).toContain(`>${address}</button>`);
+  expect(html).toContain(`aria-label="Copy artist wallet address ${address}"`);
+});
+
+it('links only GAM when both an indexer and contract are configured', () => {
+  const credit = (indexer: string, contract = 'KT1Example', explorer = '') =>
+    renderToStaticMarkup(<GamCredit config={{ indexer, contract, explorer }} />);
+  expect(credit('')).toBe('<div>Powered by GAM</div>');
+  expect(credit('https://api.tzkt.io', '')).toBe('<div>Powered by GAM</div>');
+  expect(credit('https://api.tzkt.io/')).toContain(
+    'Powered by <a href="https://tzkt.io/KT1Example"',
+  );
+  expect(credit('https://api.tzkt.io', 'KT1Example', 'https://explorer.example/')).toContain(
+    'href="https://explorer.example/KT1Example"',
+  );
 });

@@ -57,7 +57,9 @@ for confirmation, recovery limits and legacy contracts.
 
 ## Configure an artist
 
-`site.config.json.example` is the versioned configuration template. Copy it to `site.config.json` once, then edit that working file for this artist website. Git ignores the working file, so template updates cannot overwrite your settings; new settings appear in the example for you to review and copy as needed. Commands explain this setup step if the working file is missing and never create or overwrite it automatically. Shared branding lives at the top; `modes` contains all five supported running modes:
+`site.config.json.example` is the versioned configuration template. Copy it to `site.config.json` once, then edit that working file for this artist website. Git ignores the working file, so template updates cannot overwrite your settings; new settings appear in the example for you to review and copy as needed. Commands explain this setup step if the working file is missing and never create or overwrite it automatically. The top-level `name` sets the website title and `tagline` sets the homepage headline. The footer displays the active mode’s full `artist` selling address below the title. Click it to copy the full address.
+
+Shared branding lives at the top; `modes` contains all five supported running modes:
 
 | Mode                 | Runs on                                                 | Default storage                   |
 | -------------------- | ------------------------------------------------------- | --------------------------------- |

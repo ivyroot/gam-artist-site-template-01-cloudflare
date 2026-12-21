@@ -494,6 +494,23 @@ footer {
   max-width: 1536px;
   margin: auto;
 }
+.footer-wallet {
+  margin-top: 5px;
+  font: 11px/1.5 monospace;
+  letter-spacing: normal;
+  color: var(--muted);
+}
+.footer-wallet > span + div {
+  margin-top: 8px;
+}
+footer a:not(.brand) {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.footer-wallet .copy-address {
+  user-select: all;
+  overflow-wrap: anywhere;
+}
 footer .brand {
   font-size: 15px;
 }
@@ -505,7 +522,11 @@ footer p {
   font-size: 10px;
   margin: 11px 0 0;
 }
+footer a[href="/terms"] {
+  text-underline-offset: 5px;
+}
 footer > div:nth-child(2) {
+  font-size: 15px;
   text-align: center;
   line-height: 2;
 }

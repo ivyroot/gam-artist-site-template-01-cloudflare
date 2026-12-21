@@ -1,3 +1,4 @@
+import { ArtistWallet, GamCredit, contractUrl } from './artist-identity';
 import { Inventory } from './inventory';
 import { SiteLicenseTerms, LicenseText } from './license-terms';
 import { DownloadProblem } from './download-problem';
@@ -211,14 +212,15 @@ function App() {
             <span className="brand-mark">✳</span>
             {data.config.name}
           </a>
-          <p>Art belongs in your everyday.</p>
+          <div className="footer-wallet">
+            {data.config.artist && (
+              <ArtistWallet key={data.config.artist} address={data.config.artist} full />
+            )}
+            <GamCredit config={data.config} />
+          </div>
         </div>
         <div>
-          Owned by the artist. Displayed by you.
-          <br />
-          <small>Display licenses on Tezos · Downloads delivered here.</small>
-          <br />
-          <a href="/terms">Personal Display and Exhibition Display terms</a>
+          <a href="/terms">Artwork Display License Terms</a>
         </div>
       </footer>
     </>
@@ -965,13 +967,9 @@ function Downloads({
             <h2>Verify your artwork.</h2>
             <p>Compare the output below with the hash published onchain.</p>
             <code className="hash">{result.file.hash}</code>
-            {(data.config.explorer || data.config.indexer) && (
+            {contractUrl(data.config) && (
               <p>
-                <a
-                  target="_blank"
-                  rel="noreferrer"
-                  href={`${data.config.explorer || data.config.indexer.replace(/\/api\./, '/')}/${data.config.contract}`}
-                >
+                <a target="_blank" rel="noreferrer" href={contractUrl(data.config)}>
                   Open the contract explorer ↗
                 </a>
               </p>
