@@ -563,8 +563,8 @@ function Detail({ work: w, data, user, busy, act, signIn, setNotice }: Common & 
               <h3>{tierName}</h3>
               <p>
                 {tier === 'personal'
-                  ? 'Enjoy artwork on your own screens for personal, nonbusiness purposes. Family and guests can enjoy it with you at home.'
-                  : 'Exhibit artwork on screens in physical spaces you operate, including offices, shops, galleries, museums, and ticketed exhibitions. Includes Personal Display rights.'}
+                  ? 'Enjoy artwork on screens you personally control, at home or elsewhere. Your household and personal guests may enjoy it with you. Incidental viewing by others is permitted.'
+                  : 'Exhibit artwork on screens in physical spaces you operate, including offices, shops, galleries, museums, plazas and parks. Both free and ticketed exhibitions are covered. Includes Personal Display rights.'}
               </p>
               <p>
                 <strong>Both licenses are for in-person viewing.</strong> Each license covers one

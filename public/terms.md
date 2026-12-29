@@ -103,13 +103,13 @@ If any provision of these terms is found to be invalid, unlawful or unenforceabl
 
 #### A. Personal Display Tier
 
-Personal Display covers an individual’s enjoyment of artwork on screens they personally control. Your household members and guests may enjoy the artwork with you at home.
+Personal Display covers an individual’s enjoyment of artwork on screens they personally control, whether at home or elsewhere. Your household members and guests may enjoy the artwork with you. Incidental viewing by others is permitted.
 
-Display in a workplace or for a business purpose requires Exhibition Display or separate written permission from the artist. This includes offices open only to employees.
+Displaying artwork for an audience beyond your household and personal guests requires an Exhibition Display license or separate written permission from the artist.
 
 #### B. Exhibition Display Tier
 
-Exhibition Display includes Personal Display rights and allows you to exhibit the artwork on screens you control in physical spaces you operate. These spaces include, but are not limited to, offices, shops, hotels, healthcare facilities and other commercial or professional premises, as well as galleries, museums and other places of public assembly. Both free and ticketed exhibitions are covered.
+Exhibition Display includes Personal Display rights and allows you to exhibit the artwork on screens you control in physical spaces you operate. These spaces include, but are not limited to, offices, shops, hotels, healthcare facilities and other commercial or professional premises, as well as places of public assembly such as galleries, museums, plazas and parks. Both free and ticketed exhibitions are covered.
 
 Your staff may handle the files on your behalf solely to arrange permitted display. They receive no independent license and must not take copies for their own use.
 
