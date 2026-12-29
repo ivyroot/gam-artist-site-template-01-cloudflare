@@ -22,6 +22,7 @@ export default defineConfig(({ mode }) => {
           '/listing/*',
           '/collection/*',
           '/listings.json',
+          '/privacy',
           '/terms',
           '/terms.md',
           '/license-terms',

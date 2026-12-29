@@ -72,7 +72,7 @@ export async function route(req: Request, env: Env): Promise<Response> {
       publicHeaders,
     );
   }
-  if (path === '/terms') return shell(req, env);
+  if (path === '/terms' || path === '/privacy') return shell(req, env);
   if (path === '/license-terms')
     return new Response(null, { status: 308, headers: { Location: '/terms' } });
   if (path === '/terms.md')

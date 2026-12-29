@@ -179,6 +179,8 @@ function App() {
       <main>
         {isInventoryPage ? (
           <Inventory path={path} {...{ data, user, busy, act, reload, signIn, setNotice }} />
+        ) : path === '/privacy' ? (
+          <p>Content Goes Here</p>
         ) : path === '/terms' ? (
           <SiteLicenseTerms terms={data.licenseTerms} />
         ) : path === '/library' ? (
