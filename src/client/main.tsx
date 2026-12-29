@@ -379,8 +379,11 @@ function Home({ data }: { data: Catalog }) {
         </div>
         <div>
           <span>03 / DISPLAY</span>
-          <h3>Display art in your home!</h3>
-          <p>Display artworks in your home and add new perspectives to your life.</p>
+          <h3>Display art!</h3>
+          <p>
+            Discover new perspectives and enjoy art with family and friends. An Exhibition Display
+            license lets you bring that experience to a wider audience.
+          </p>
         </div>
       </section>
     </>
