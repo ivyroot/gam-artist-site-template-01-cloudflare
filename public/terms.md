@@ -109,7 +109,7 @@ Display in a workplace or for a business purpose requires Exhibition Display or 
 
 #### B. Exhibition Display Tier
 
-Exhibition Display includes Personal Display rights and allows you to exhibit the artwork on screens you control in physical spaces you operate. These include offices, shops, hotels, restaurants, galleries, and museums. Both free and ticketed exhibitions are covered.
+Exhibition Display includes Personal Display rights and allows you to exhibit the artwork on screens you control in physical spaces you operate. These spaces include, but are not limited to, offices, shops, hotels, healthcare facilities and other commercial or professional premises, as well as galleries, museums and other places of public assembly. Both free and ticketed exhibitions are covered.
 
 Your staff may handle the files on your behalf solely to arrange permitted display. They receive no independent license and must not take copies for their own use.
 
