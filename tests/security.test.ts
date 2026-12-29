@@ -796,8 +796,8 @@ describe('static display license', () => {
     const data = (await (await call('/api/catalog')).json()) as any;
     expect(data.licenseTerms).toBe(terms);
     expect(terms).toContain('## Shared License Terms');
-    expect(terms).toContain('## Personal Display Tier');
-    expect(terms).toContain('## Exhibition Display Tier');
+    expect(terms).toContain('#### A. Personal Display Tier');
+    expect(terms).toContain('#### B. Exhibition Display Tier');
     expect(data.works[0].long_description).toBe('Still shown');
     expect(data.works[0]).not.toHaveProperty('terms');
     const { metadata } = await import('../src/worker/catalog');
@@ -808,6 +808,11 @@ describe('static display license', () => {
     expect(raw.status).toBe(200);
     expect(raw.headers.get('Content-Type')).toBe('text/plain; charset=utf-8');
     expect(raw.headers.get('Cache-Control')).toBe('no-store');
+    const date = terms.match(/^Last updated: (\d{4}-\d{2}-\d{2})$/m)?.[1];
+    expect(date).toBeDefined();
+    expect(raw.headers.get('Content-Disposition')).toContain(
+      `filename="Test-studio-display-license-terms-${date}.md"`,
+    );
     expect(await raw.text()).toBe(terms);
     const head = await worker.fetch(new Request(origin + '/terms.md', { method: 'HEAD' }), live);
     expect(head.status).toBe(200);
@@ -839,4 +844,11 @@ describe('static display license', () => {
       ).status,
     ).toBe(404);
   });
+});
+
+it('keeps international site names without unsafe filename characters', async () => {
+  const { termsDisposition } = await import('../src/worker/license-terms');
+  const header = termsDisposition('../"東京 / Art"\r\n');
+  expect(decodeURIComponent(header)).toContain("filename*=UTF-8''東京-Art-display-license-terms-");
+  expect(header).not.toMatch(/[\/\r\n]/);
 });

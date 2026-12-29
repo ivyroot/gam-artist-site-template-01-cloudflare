@@ -13,8 +13,9 @@ it('renders shared terms, both tiers, and the screen limit with a plain-text dow
   expect(html).toContain('You keep all rights and remedies provided by applicable law.');
   expect(html).toContain('<h4>9. Severability</h4>');
   expect(html).toContain('the remaining provisions will continue in full force and effect');
-  expect(html).toContain('<h3>Personal Display Tier</h3>');
-  expect(html).toContain('<h3>Exhibition Display Tier</h3>');
+  expect(html).toContain('<h4>10. License Tiers</h4>');
+  expect(html).toContain('<h5>A. Personal Display Tier</h5>');
+  expect(html).toContain('<h5>B. Exhibition Display Tier</h5>');
   expect(html).toContain(
     '<strong>One purchased license permits display on one screen at a time.</strong>',
   );

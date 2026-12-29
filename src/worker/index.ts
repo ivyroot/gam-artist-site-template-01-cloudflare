@@ -1,5 +1,5 @@
 import { artistPage } from '../shared/artist-pages';
-import { licenseTerms } from './license-terms';
+import { licenseTerms, termsDisposition } from './license-terms';
 import { promoPage } from './promos';
 import { InputError } from '../shared/model';
 import { auth } from './auth';
@@ -78,6 +78,7 @@ export async function route(req: Request, env: Env): Promise<Response> {
   if (path === '/terms.md')
     return new Response(licenseTerms(), {
       headers: {
+        'Content-Disposition': termsDisposition(config(env).name),
         'Content-Type': 'text/plain; charset=utf-8',
         'Cache-Control': 'no-store',
       },

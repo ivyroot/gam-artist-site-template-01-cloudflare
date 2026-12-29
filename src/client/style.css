@@ -1332,15 +1332,60 @@ legend {
 }
 
 .license-document {
+  max-width: 75ch;
   overflow-wrap: anywhere;
+  font-size: 1rem;
+  line-height: 1.6;
 }
 
-.license-document {
-  max-width: 75ch;
+.license-document :is(h2, h3, h4, h5) {
+  margin: 2rem 0 0.75rem;
+  line-height: 1.25;
+  text-wrap: balance;
+}
+
+.license-document h2 {
+  font-size: clamp(1.625rem, 1.375rem + 1vw, 2rem);
+  letter-spacing: -0.02em;
+}
+
+.license-document :is(h3, h4, h5) {
+  font-weight: 700;
+}
+
+.license-document h3 {
+  font-size: clamp(1.375rem, 1.25rem + 0.5vw, 1.5rem);
+}
+
+.license-document h4 {
+  font-size: clamp(1.1875rem, 1.125rem + 0.25vw, 1.25rem);
+}
+
+.license-document h5 {
+  margin-top: 1.5rem;
+  font-size: 1.125rem;
+}
+
+.license-document :is(p, ul) {
+  margin: 0 0 1em;
+}
+
+.license-document > h5,
+.license-document > h5 ~ p {
+  margin-inline-start: 1rem;
 }
 
 .license-document li {
   margin-bottom: 0.75em;
+}
+
+.terms-download {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5em;
+}
+.terms-download svg {
+  flex-shrink: 0;
 }
 
 #license-terms summary {

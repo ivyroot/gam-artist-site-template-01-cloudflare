@@ -106,7 +106,7 @@ The compiled contract parameter snapshot in `src/chain/parameter-schema.json` co
 
 ## Editing the display license
 
-`public/terms.md` is the single source for the public `/terms` page, checkout, and the `/terms.md` plain-text download. Edit it directly or with AI, then rebuild and deploy. Keep one paragraph per line and avoid automatic wrapping so legal changes stay easy to review. Headings, paragraphs, bullet lists, and bold text are supported; HTML is displayed as text.
+`public/terms.md` is the single source for the public `/terms` page, checkout, and the `/terms.md` plain-text download. When publishing a new terms version, update the `Last updated: YYYY-MM-DD` line. The Markdown download uses this date and the website name in its filename. Rebuilding alone does not change the date. Edit it directly or with AI, then rebuild and deploy. Keep one paragraph per line and avoid automatic wrapping so legal changes stay easy to review. Headings, paragraphs, bullet lists, and bold text are supported; HTML is displayed as text.
 
 Review changes with `git diff --word-diff -- public/terms.md`. Commit and retain each published version so you can recover the terms used for earlier sales. Existing D1 terms and legacy per-artwork wording are ignored. Checkout rechecks the complete document before opening the wallet; GAM does not store its text, a terms hash, or an acceptance receipt.
 

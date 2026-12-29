@@ -230,7 +230,7 @@ function App() {
         </div>
         <div>
           <a href="/privacy">Privacy Policy</a>
-          <a href="/terms">Artwork Display License Terms</a>
+          <a href="/terms">Display License Terms</a>
         </div>
       </footer>
     </>

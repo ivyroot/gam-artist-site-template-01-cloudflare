@@ -37,9 +37,9 @@ export function LicenseText({
         .trim()
         .split(/\n\s*\n/)
         .map((block, i) => {
-          const heading = block.match(/^(#{1,3}) (.+)$/);
+          const heading = block.match(/^(#{1,4}) (.+)$/);
           if (heading) {
-            const Tag = `h${heading[1].length + 1}` as 'h2' | 'h3' | 'h4';
+            const Tag = `h${heading[1].length + 1}` as 'h2' | 'h3' | 'h4' | 'h5';
             return <Tag key={i}>{inline(heading[2], allowLinks)}</Tag>;
           }
           if (block.startsWith('- ')) {
@@ -73,9 +73,22 @@ export function SiteLicenseTerms({ terms }: { terms?: string }) {
   return (
     <section className="page">
       <p className="eyebrow">DISPLAY LICENSES</p>
-      <h1>Artwork Display License Terms</h1>
+      <h1>Display License Terms</h1>
       <p>
-        <a href="/terms.md" download>
+        <a href="/terms.md" download className="terms-download">
+          <svg
+            aria-hidden="true"
+            width="20"
+            height="20"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.8"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          >
+            <path d="M12 3v12m-5-5 5 5 5-5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4" />
+          </svg>
           Download the plain-text license (Markdown)
         </a>
       </p>

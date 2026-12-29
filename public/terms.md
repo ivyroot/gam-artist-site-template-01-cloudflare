@@ -1,5 +1,7 @@
 # Artwork Display License Terms
 
+Last updated: 2026-12-28
+
 These terms apply to every artwork and collection purchased through this website using the Global Art Market (GAM) smart contract on Tezos. Your purchase is governed by the Shared License Terms below and the section for your purchased tier: Personal Display or Exhibition Display.
 
 ## Shared License Terms
@@ -97,13 +99,15 @@ The permissions granted here apply only to uses that comply with these terms. No
 
 If any provision of these terms is found to be invalid, unlawful or unenforceable, the remaining provisions will continue in full force and effect to the extent permitted by applicable law.
 
-## Personal Display Tier
+### 10. License Tiers
+
+#### A. Personal Display Tier
 
 Personal Display covers an individual’s enjoyment of artwork on screens they personally control. Your household members and guests may enjoy the artwork with you at home.
 
 Display in a workplace or for a business purpose requires Exhibition Display or separate written permission from the artist. This includes offices open only to employees.
 
-## Exhibition Display Tier
+#### B. Exhibition Display Tier
 
 Exhibition Display includes Personal Display rights and allows you to exhibit the artwork on screens you control in physical spaces you operate. These include offices, shops, hotels, restaurants, galleries, and museums. Both free and ticketed exhibitions are covered.
 
