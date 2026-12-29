@@ -57,7 +57,7 @@ for confirmation, recovery limits and legacy contracts.
 
 ## Configure an artist
 
-`site.config.json.example` is the versioned configuration template. Copy it to `site.config.json` once, then edit that working file for this artist website. Git ignores the working file, so template updates cannot overwrite your settings; new settings appear in the example for you to review and copy as needed. Commands explain this setup step if the working file is missing and never create or overwrite it automatically. The top-level `name` sets the website title and `tagline` sets the homepage headline. The footer displays the active mode’s full `artist` selling address below the title. Click it to copy the full address.
+`site.config.json.example` is the versioned configuration template. Copy it to `site.config.json` once, then edit that working file for this artist website. Git ignores the working file, so template updates cannot overwrite your settings; new settings appear in the example for you to review and copy as needed. Commands explain this setup step if the working file is missing and never create or overwrite it automatically. The top-level `name` sets the website title and `tagline` sets the homepage headline. The optional top-level `contactEmail` is public on the privacy page and download errors. Leave it empty or omit it to use `contact@` followed by the active mode’s `origin` hostname. Set it to a monitored address to override that default across all modes. The footer displays the active mode’s full `artist` selling address below the title. Click it to copy the full address.
 
 Shared branding lives at the top; `modes` contains all five supported running modes:
 
@@ -112,7 +112,7 @@ Review changes with `git diff --word-diff -- public/terms.md`. Commit and retain
 
 ### Privacy policy
 
-Edit `public/privacy.md` before publishing. Replace `[contact email]`, identify the operator and check the analytics list against your Cloudflare dashboard and any added services. Use HTTPS Markdown links for providers. Review retention periods, legal grounds, international transfers, visitor rights and consent requirements for your deployment. Rebuild and redeploy after edits.
+Edit `public/privacy.md` before publishing. Keep `[contact email]` in the contact paragraph to insert the configured email link automatically. Identify the operator and check the analytics list against your Cloudflare dashboard and any added services. Use HTTPS Markdown links for providers. Review retention periods, legal grounds, international transfers, visitor rights and consent requirements for your deployment. Rebuild and redeploy after edits.
 
 ## Intentional first-version boundaries
 

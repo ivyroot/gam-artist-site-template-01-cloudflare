@@ -36,3 +36,16 @@ it('renders HTTPS provider links only when enabled and leaves unsafe links as te
   expect(html).not.toContain('href="javascript:');
   expect(renderToStaticMarkup(<LicenseText terms={terms} />)).not.toContain('<a ');
 });
+
+it('links the website manager in the privacy contact paragraph', () => {
+  const html = renderToStaticMarkup(
+    <LicenseText
+      terms="Contact the website manager at [contact email]."
+      contactEmail="support@example.org"
+      allowLinks
+    />,
+  );
+  expect(html).toContain(
+    'website manager at <a href="mailto:support@example.org">support@example.org</a>.',
+  );
+});

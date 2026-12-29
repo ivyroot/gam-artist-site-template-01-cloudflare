@@ -25,9 +25,11 @@ function inline(text: string, allowLinks: boolean) {
 export function LicenseText({
   terms,
   allowLinks = false,
+  contactEmail,
 }: {
   terms: string;
   allowLinks?: boolean;
+  contactEmail?: string;
 }) {
   return (
     <div className="license-document">
@@ -47,6 +49,18 @@ export function LicenseText({
                   <li key={j}>{inline(line.slice(2), allowLinks)}</li>
                 ))}
               </ul>
+            );
+          }
+          if (contactEmail && block.includes('[contact email]')) {
+            return (
+              <p key={i}>
+                {block.split('[contact email]').map((part, j) => (
+                  <React.Fragment key={j}>
+                    {j > 0 && <a href={`mailto:${contactEmail}`}>{contactEmail}</a>}
+                    {inline(part, allowLinks)}
+                  </React.Fragment>
+                ))}
+              </p>
             );
           }
           return <p key={i}>{inline(block, allowLinks)}</p>;

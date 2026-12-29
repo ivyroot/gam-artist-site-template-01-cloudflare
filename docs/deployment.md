@@ -8,19 +8,20 @@ On a fresh checkout, run `cp site.config.json.example site.config.json`. The exa
 
 Edit `modes.cloudflare-testnet` in the single `site.config.json` first. Shared branding is at the top level; all mode settings are explicit. Supply:
 
-| Field           | Meaning                                                                                                                            |
-| --------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
-| `workerName`    | Unique Worker name for this artist and environment.                                                                                |
-| `artist`        | Artist's implicit Tezos wallet; receives payments and owns records.                                                                |
-| `contract`      | Existing shared GAM contract on the chosen test chain.                                                                             |
-| `chainId`       | Actual RPC chain identifier, not a network nickname.                                                                               |
-| `rpc`           | RPC base URL without a trailing slash.                                                                                             |
-| `indexer`       | Matching TzKT API origin without `/v1` or a trailing slash; required only for `catalogSource: "tzkt"`.                             |
-| `explorer`      | Matching explorer origin, e.g. the human-facing TzKT site.                                                                         |
-| `origin`        | Exact HTTPS website origin, without trailing slash. Local Inventory also uses this public origin for onchain website registration. |
-| `websiteId`     | Unused per-artist website ID, or the existing ID being restored/migrated.                                                          |
-| `inventoryPage` | Optional custom Inventory path, such as `/stockroom-blue-42`; empty disables it.                                                   |
-| branding        | Name, tagline, and biography.                                                                                                      |
+| Field                      | Meaning                                                                                                                                                  |
+| -------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `workerName`               | Unique Worker name for this artist and environment.                                                                                                      |
+| `artist`                   | Artist's implicit Tezos wallet; receives payments and owns records.                                                                                      |
+| `contract`                 | Existing shared GAM contract on the chosen test chain.                                                                                                   |
+| `chainId`                  | Actual RPC chain identifier, not a network nickname.                                                                                                     |
+| `rpc`                      | RPC base URL without a trailing slash.                                                                                                                   |
+| `indexer`                  | Matching TzKT API origin without `/v1` or a trailing slash; required only for `catalogSource: "tzkt"`.                                                   |
+| `explorer`                 | Matching explorer origin, e.g. the human-facing TzKT site.                                                                                               |
+| `origin`                   | Exact HTTPS website origin, without trailing slash. Local Inventory also uses this public origin for onchain website registration.                       |
+| `websiteId`                | Unused per-artist website ID, or the existing ID being restored/migrated.                                                                                |
+| `inventoryPage`            | Optional custom Inventory path, such as `/stockroom-blue-42`; empty disables it.                                                                         |
+| `contactEmail` (top level) | Public address for privacy and download help. Empty or omitted uses the origin hostname, e.g. `contact@shop.example.com` for `https://shop.example.com`. |
+| branding                   | Name, tagline, and biography.                                                                                                                            |
 
 Each mode also selects `catalogSource` (`rpc` or `tzkt`) and an optional numeric `catalogStartLevel` (inclusive, default `0`). The example selects RPC for local-dev and TzKT for the other modes. Missing source settings in an older working file retain TzKT. Local-dev contract and chain ID are blank placeholders, so populate them in the ignored working JSON. See [catalog sources](catalog-sources.md) before choosing a start block or switching sources.
 
@@ -86,6 +87,8 @@ npx cf d1 migrations apply YOUR_D1_DATABASE_ID --dir migrations --mode cloudflar
 6. Choose **+ New collection** to create a collection and select works from this site. Creation/opening is a wallet batch.
 
 **Inventory** lists synced works and collections, including inactive items. Select a row to edit it. **Promo Photos** opens the reusable promotional image library. Use the artwork or collection editor to link images and choose a cover.
+
+Before launch, verify that the website manager receives mail at the address shown on `/privacy` and download errors. The template does not create a mailbox. Keep `[contact email]` in the contact paragraph of `public/privacy.md` for automatic linking.
 
 The display license is bundled from `public/terms.md`; it does not require D1 terms configuration. Old site-wide and per-artwork wording remains in legacy database records but is ignored. Retain dated source versions for earlier sales; GAM does not store terms text, a terms hash, or an acceptance record.
 

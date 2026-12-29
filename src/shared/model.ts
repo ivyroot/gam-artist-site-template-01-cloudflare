@@ -24,6 +24,7 @@ export interface SiteConfig {
   name: string;
   tagline: string;
   bio: string;
+  contactEmail: string;
   artist: string;
   contract: string;
   chainId: string;

@@ -123,3 +123,18 @@ test('source and starting level are validated without coupling them to a mode', 
     }
   }
 });
+
+test('public contact uses the canonical hostname or a validated top-level override', () => {
+  const copy = structuredClone(template);
+  copy.modes['local-mainnet'].origin = 'https://shop.example.org:8080';
+  const email = () => runtimeSite(resolveSite(copy, 'local-mainnet')).contactEmail;
+  assert.equal(email(), 'contact@shop.example.org');
+  delete copy.contactEmail;
+  assert.equal(email(), 'contact@shop.example.org');
+  copy.contactEmail = 'hello+art@example.com';
+  assert.equal(email(), copy.contactEmail);
+  for (const value of [123, 'invalid', 'x@example.org?bcc=y@example.org', 'x@example.org\n']) {
+    copy.contactEmail = value;
+    assert.throws(email, /contactEmail/);
+  }
+});

@@ -3,7 +3,14 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { expect, it, vi } from 'vitest';
 import { DownloadProblem } from '../src/client/download-problem';
 import { api, ApiError } from '../src/client/api';
-const base = { kind: 'listing' as const, id: '42', ready: true, signIn: () => {}, retry: () => {} };
+const base = {
+  contactEmail: 'help@example.org',
+  kind: 'listing' as const,
+  id: '42',
+  ready: true,
+  signIn: () => {},
+  retry: () => {},
+};
 it('gives signed-out visitors a sign-in page and keeps the artwork context', () => {
   const html = renderToStaticMarkup(<DownloadProblem {...base} status={401} />);
   expect(html).toContain('Sign in to access your downloads.');
@@ -26,6 +33,7 @@ it('offers recovery for unavailable files and chain-service errors', () => {
       <DownloadProblem {...base} status={status} message="Please retry later." />,
     );
     expect(html).toContain('Please retry later.');
+    expect(html).toContain('href="mailto:help@example.org"');
     expect(html).toContain('Check access again');
     expect(html).not.toContain('A display license is required.');
   }

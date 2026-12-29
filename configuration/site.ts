@@ -48,6 +48,15 @@ const fields = [
 export function resolveSite(input: any, mode: Mode) {
   selectMode(mode);
   if (!input.modes?.[mode]) throw new Error(`Missing modes.${mode} in site.config.json.`);
+  const email = input.contactEmail ?? '';
+  if (
+    typeof email !== 'string' ||
+    (email &&
+      !/^[a-z0-9_+-]+(?:\.[a-z0-9_+-]+)*@(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)+[a-z]{2,}$/i.test(
+        email,
+      ))
+  )
+    throw new Error('contactEmail must be a single email address or empty.');
   const raw = { name: input.name, tagline: input.tagline, bio: input.bio, ...input.modes[mode] };
   const site = Object.fromEntries(
     fields.map((key) => {
@@ -74,6 +83,7 @@ export function resolveSite(input: any, mode: Mode) {
   if (mode.startsWith('local-') && !site.localOrigin) throw new Error(`${mode} needs localOrigin.`);
   return {
     ...site,
+    contactEmail: email || (site.origin ? `contact@${new URL(site.origin).hostname}` : ''),
     catalogSource: source as 'rpc' | 'tzkt',
     catalogStartLevel: startLevel,
     mode,
@@ -103,6 +113,7 @@ export function runtimeSite(site: ReturnType<typeof resolveSite>) {
     name,
     tagline,
     bio,
+    contactEmail,
     artist,
     contract,
     chainId,
@@ -121,6 +132,7 @@ export function runtimeSite(site: ReturnType<typeof resolveSite>) {
     name,
     tagline,
     bio,
+    contactEmail,
     artist,
     contract,
     chainId,

@@ -2,6 +2,7 @@
   "name": "An independent artist",
   "tagline": "Enjoy Displaying Art",
   "bio": "Original digital works, directly from the artist. Purchase a work you love, or buy a whole collection.",
+  "contactEmail": "",
   "modes": {
     "local-dev": {
       "artist": "",

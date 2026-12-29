@@ -12,6 +12,8 @@ import { saleStatus } from './emergency-brake';
 import { purchase, review } from '../chain/parameters';
 import { short, tez, type Catalog, type Work, type Kind, type Tier } from '../shared/model';
 import './style.css';
+const contactEmail = (config: Catalog['config']) =>
+  config.contactEmail || `contact@${location.hostname}`;
 const href = (w: Work) => `/${w.kind}/${w.id}`;
 const initial: Catalog = {
   braked: null,
@@ -24,6 +26,7 @@ const initial: Catalog = {
     chainId: '',
     rpc: '',
     indexer: '',
+    contactEmail: '',
     origin: location.origin,
     websiteId: '0',
     ready: false,
@@ -183,7 +186,7 @@ function App() {
         ) : path === '/privacy' ? (
           <section className="page">
             <h1>Privacy Policy</h1>
-            <LicenseText terms={privacy} allowLinks />
+            <LicenseText terms={privacy} allowLinks contactEmail={contactEmail(data.config)} />
           </section>
         ) : path === '/terms' ? (
           <SiteLicenseTerms terms={data.licenseTerms} />
@@ -927,6 +930,7 @@ function Downloads({
       <h1>{result?.work.title ?? 'Your downloads.'}</h1>
       {!user.address || error ? (
         <DownloadProblem
+          contactEmail={contactEmail(data.config)}
           kind={kind}
           id={id}
           status={!user.address ? 401 : error?.status}

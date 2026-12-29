@@ -30,4 +30,4 @@ Only the wallet used for the purchase can update your review. Neither this websi
 
 # Questions or requests
 
-For privacy questions or to exercise your rights, contact the website team at [contact email].
+For privacy questions or to exercise your rights, contact the website manager at [contact email].

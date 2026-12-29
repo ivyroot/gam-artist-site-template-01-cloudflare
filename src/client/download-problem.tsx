@@ -1,6 +1,7 @@
 import React from 'react';
 import type { Kind } from '../shared/model';
 export function DownloadProblem({
+  contactEmail,
   kind,
   id,
   status,
@@ -9,6 +10,7 @@ export function DownloadProblem({
   retry,
   ready,
 }: {
+  contactEmail: string;
   kind: Kind;
   id: string;
   status?: number;
@@ -66,6 +68,10 @@ export function DownloadProblem({
         <a href="/library">Your library</a>
         {' · '}
         <a href="/">Browse works</a>
+      </p>
+      <p>
+        Need help? Contact the website manager at{' '}
+        <a href={`mailto:${contactEmail}`}>{contactEmail}</a>.
       </p>
     </div>
   );
