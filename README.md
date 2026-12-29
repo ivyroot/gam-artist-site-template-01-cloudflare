@@ -110,6 +110,10 @@ The compiled contract parameter snapshot in `src/chain/parameter-schema.json` co
 
 Review changes with `git diff --word-diff -- public/terms.md`. Commit and retain each published version so you can recover the terms used for earlier sales. Existing D1 terms and legacy per-artwork wording are ignored. Checkout rechecks the complete document before opening the wallet; GAM does not store its text, a terms hash, or an acceptance receipt.
 
+### Privacy policy
+
+Edit `public/privacy.md` before publishing. Replace `[contact email]`, identify the operator and check the analytics list against your Cloudflare dashboard and any added services. Use HTTPS Markdown links for providers. Review retention periods, legal grounds, international transfers, visitor rights and consent requirements for your deployment. Rebuild and redeploy after edits.
+
 ## Intentional first-version boundaries
 
 - Cloudflare deployment-button support for the new TypeScript configuration has not been verified in a fresh account. The documented CLI path is the current setup path; there is no misleading one-click button.

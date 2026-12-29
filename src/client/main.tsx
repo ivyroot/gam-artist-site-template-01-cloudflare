@@ -1,4 +1,5 @@
 import { ArtistWallet, GamCredit, contractUrl } from './artist-identity';
+import privacy from '../../public/privacy.md?raw';
 import { Inventory } from './inventory';
 import { SiteLicenseTerms, LicenseText } from './license-terms';
 import { DownloadProblem } from './download-problem';
@@ -180,7 +181,10 @@ function App() {
         {isInventoryPage ? (
           <Inventory path={path} {...{ data, user, busy, act, reload, signIn, setNotice }} />
         ) : path === '/privacy' ? (
-          <p>Content Goes Here</p>
+          <section className="page">
+            <h1>Privacy Policy</h1>
+            <LicenseText terms={privacy} allowLinks />
+          </section>
         ) : path === '/terms' ? (
           <SiteLicenseTerms terms={data.licenseTerms} />
         ) : path === '/library' ? (
@@ -222,6 +226,7 @@ function App() {
           </div>
         </div>
         <div>
+          <a href="/privacy">Privacy Policy</a>
           <a href="/terms">Artwork Display License Terms</a>
         </div>
       </footer>

@@ -522,10 +522,13 @@ footer p {
   font-size: 10px;
   margin: 11px 0 0;
 }
-footer a[href="/terms"] {
+footer > div:nth-child(2) a {
   text-underline-offset: 5px;
 }
 footer > div:nth-child(2) {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 24px;
   font-size: 15px;
   text-align: center;
   line-height: 2;

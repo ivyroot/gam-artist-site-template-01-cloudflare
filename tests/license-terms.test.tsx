@@ -28,3 +28,11 @@ it('treats HTML in edited terms as text', () => {
   expect(html).toContain('&lt;script&gt;');
   expect(html).not.toContain('<script>');
 });
+
+it('renders HTTPS provider links only when enabled and leaves unsafe links as text', () => {
+  const terms = '- [Provider](https://example.org/) and [unsafe](javascript:alert)';
+  const html = renderToStaticMarkup(<LicenseText terms={terms} allowLinks />);
+  expect(html).toContain('<li><a href="https://example.org/">Provider</a>');
+  expect(html).not.toContain('href="javascript:');
+  expect(renderToStaticMarkup(<LicenseText terms={terms} />)).not.toContain('<a ');
+});

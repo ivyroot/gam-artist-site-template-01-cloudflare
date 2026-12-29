@@ -2,7 +2,19 @@ import React from 'react';
 
 // Render the small Markdown subset used by the license as escaped React text.
 // Raw HTML and executable links are intentionally unsupported.
-function inline(text: string) {
+function inline(text: string, allowLinks: boolean) {
+  if (allowLinks) {
+    return text.split(/(\[[^\]]+\]\(https:\/\/[^\s)]+\))/g).map((part, i) => {
+      const link = part.match(/^\[([^\]]+)\]\((https:\/\/[^\s)]+)\)$/);
+      return link ? (
+        <a key={i} href={link[2]}>
+          {link[1]}
+        </a>
+      ) : (
+        <React.Fragment key={i}>{inline(part, false)}</React.Fragment>
+      );
+    });
+  }
   return text
     .split(/(\*\*[^*]+\*\*)/g)
     .map((part, i) =>
@@ -10,7 +22,13 @@ function inline(text: string) {
     );
 }
 
-export function LicenseText({ terms }: { terms: string }) {
+export function LicenseText({
+  terms,
+  allowLinks = false,
+}: {
+  terms: string;
+  allowLinks?: boolean;
+}) {
   return (
     <div className="license-document">
       {terms
@@ -20,18 +38,18 @@ export function LicenseText({ terms }: { terms: string }) {
           const heading = block.match(/^(#{1,3}) (.+)$/);
           if (heading) {
             const Tag = `h${heading[1].length + 1}` as 'h2' | 'h3' | 'h4';
-            return <Tag key={i}>{inline(heading[2])}</Tag>;
+            return <Tag key={i}>{inline(heading[2], allowLinks)}</Tag>;
           }
           if (block.startsWith('- ')) {
             return (
               <ul key={i}>
                 {block.split('\n').map((line, j) => (
-                  <li key={j}>{inline(line.replace(/^- /, ''))}</li>
+                  <li key={j}>{inline(line.slice(2), allowLinks)}</li>
                 ))}
               </ul>
             );
           }
-          return <p key={i}>{inline(block)}</p>;
+          return <p key={i}>{inline(block, allowLinks)}</p>;
         })}
     </div>
   );
