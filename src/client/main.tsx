@@ -514,6 +514,7 @@ function Detail({ work: w, data, user, busy, act, signIn, setNotice }: Common & 
                     ? 'Your collection is ready to download.'
                     : 'The artwork is yours to download and display.'}
               </h2>
+              {purchaseConfirmed && <p>This sale is final. Your statutory rights still apply.</p>}
               {currentOwnership && !currentOwnership.viaCollection && (
                 <p>
                   Your display licenses: {currentOwnership.license.personal} Personal Display ·{' '}
@@ -569,7 +570,8 @@ function Detail({ work: w, data, user, busy, act, signIn, setNotice }: Common & 
                 <strong>Both licenses are for in-person viewing.</strong> Each license covers one
                 screen at a time. Neither permits publishing the artwork itself online, exhibiting
                 it in a virtual gallery, broadcasting or streaming it to remote viewers, or
-                incorporating it into other works, advertising, or products.
+                incorporating it into other works, advertising, or products. Sales are final. Your
+                statutory rights are unaffected.
               </p>
               <details>
                 <summary>Read the full display license</summary>
@@ -579,6 +581,10 @@ function Detail({ work: w, data, user, busy, act, signIn, setNotice }: Common & 
                 <a href="/terms" target="_blank" rel="noreferrer">
                   Open the display license in a new tab
                 </a>
+              </p>
+              <p>
+                <strong>All sales are final.</strong> No returns, exchanges or refunds for a change
+                of mind. Your statutory rights are unaffected.
               </p>
               {terms.trim() && (
                 <label className="check">
@@ -654,7 +660,7 @@ function Detail({ work: w, data, user, busy, act, signIn, setNotice }: Common & 
             </button>
             <p className="fine">
               Wallet fees are additional. A non-transferable display license and download. No
-              edition limit. Repeat purchases are charged in full.
+              edition limit. Repeat purchases are charged in full. No change-of-mind refunds.
             </p>
           </details>
           {data.braked === false && !w.active && collections.length > 0 && (

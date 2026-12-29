@@ -110,6 +110,10 @@ The compiled contract parameter snapshot in `src/chain/parameter-schema.json` co
 
 Review changes with `git diff --word-diff -- public/terms.md`. Commit and retain each published version so you can recover the terms used for earlier sales. Existing D1 terms and legacy per-artwork wording are ignored. Checkout rechecks the complete document before opening the wallet; GAM does not store its text, a terms hash, or an acceptance receipt.
 
+### Returns and refunds
+
+The default policy makes sales final for both tiers, collections and repeat purchases, subject to applicable law. If you change it, update section 7 of `public/terms.md` and the license summary, checkout notice, purchase button fine print and confirmation in `src/client/main.tsx` together. A confirmed Tezos transaction cannot be reversed. A separate refund payment does not remove a license.
+
 ### Privacy policy
 
 Edit `public/privacy.md` before publishing. Keep `[contact email]` in the contact paragraph to insert the configured email link automatically. Identify the operator and check the analytics list against your Cloudflare dashboard and any added services. Use HTTPS Markdown links for providers. Review retention periods, legal grounds, international transfers, visitor rights and consent requirements for your deployment. Rebuild and redeploy after edits.

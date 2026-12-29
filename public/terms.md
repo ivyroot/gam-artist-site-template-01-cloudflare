@@ -79,13 +79,23 @@ The blockchain purchase record establishes the artwork or collection purchased, 
 
 The license belongs to the purchaser. Sharing a wallet, giving someone its keys, or changing control of it does not transfer the license or give another person independent permission to use the artwork.
 
-### 7. Changes and legal rights
+### 7. Sales, returns and refunds
+
+**All sales are final, subject to applicable law.** The artist does not offer returns, exchanges or refunds for a change of mind. This applies to both display license tiers, including collection purchases and additional licenses. You keep all rights and remedies provided by applicable law.
+
+Check the artwork or collection, license tier, quantity and total price before approving payment in your wallet. Neither the artist nor this website can reverse a confirmed Tezos transaction.
+
+### 8. Changes and legal rights
 
 The version of these terms published when you purchase governs that purchase, including artwork later added under a collection purchase.
 
 Changes apply to future purchases. They do not retroactively reduce rights already granted, including rights to display files lawfully downloaded before an artwork’s removal from a collection.
 
 The permissions granted here apply only to uses that comply with these terms. Nothing in these terms excludes or limits consumer rights or other rights that applicable law does not allow the artist to exclude or limit.
+
+### 9. Severability
+
+If any provision of these terms is found to be invalid, unlawful or unenforceable, the remaining provisions will continue in full force and effect to the extent permitted by applicable law.
 
 ## Personal Display Tier
 

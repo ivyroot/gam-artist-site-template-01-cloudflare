@@ -88,6 +88,8 @@ npx cf d1 migrations apply YOUR_D1_DATABASE_ID --dir migrations --mode cloudflar
 
 **Inventory** lists synced works and collections, including inactive items. Select a row to edit it. **Promo Photos** opens the reusable promotional image library. Use the artwork or collection editor to link images and choose a cover.
 
+Before launch, review the returns and refunds policy for the markets you serve. Check whether immediate digital delivery requires separate consent, acknowledgment of lost withdrawal rights or a durable confirmation for the buyer. The template records no acceptance receipt and the license checkbox covers only the license terms. See [UK guidance on digital downloads](https://www.gov.uk/online-and-distance-selling-for-businesses/online-selling) and [EU guidance on distance selling](https://europa.eu/youreurope/business/selling-in-eu/selling-goods-services/ecommerce-distance-selling/index_en.htm). Test the notices for artwork and collection purchases, including repeat purchases.
+
 Before launch, verify that the website manager receives mail at the address shown on `/privacy` and download errors. The template does not create a mailbox. Keep `[contact email]` in the contact paragraph of `public/privacy.md` for automatic linking.
 
 The display license is bundled from `public/terms.md`; it does not require D1 terms configuration. Old site-wide and per-artwork wording remains in legacy database records but is ignored. Retain dated source versions for earlier sales; GAM does not store terms text, a terms hash, or an acceptance record.

@@ -8,6 +8,11 @@ it('renders shared terms, both tiers, and the screen limit with a plain-text dow
   const html = renderToStaticMarkup(<SiteLicenseTerms terms={terms} />);
   expect(html).toContain('href="/terms.md"');
   expect(html).toContain('<h3>Shared License Terms</h3>');
+  expect(html).toContain('<h4>7. Sales, returns and refunds</h4>');
+  expect(html).toContain('<strong>All sales are final, subject to applicable law.</strong>');
+  expect(html).toContain('You keep all rights and remedies provided by applicable law.');
+  expect(html).toContain('<h4>9. Severability</h4>');
+  expect(html).toContain('the remaining provisions will continue in full force and effect');
   expect(html).toContain('<h3>Personal Display Tier</h3>');
   expect(html).toContain('<h3>Exhibition Display Tier</h3>');
   expect(html).toContain(
