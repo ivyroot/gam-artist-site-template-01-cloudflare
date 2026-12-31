@@ -1,5 +1,6 @@
 import { ArtistWallet, GamCredit, contractUrl } from './artist-identity';
 import privacy from '../../public/privacy.md?raw';
+import { LicenseEmblem } from './license-emblem';
 import { Inventory } from './inventory';
 import { SiteLicenseTerms, LicenseText } from './license-terms';
 import { DownloadProblem } from './download-problem';
@@ -191,7 +192,7 @@ function App() {
         ) : path === '/terms' ? (
           <SiteLicenseTerms terms={data.licenseTerms} />
         ) : path === '/library' ? (
-          <Library {...{ data, user, busy, signIn, act }} />
+          <Library key={user.address} {...{ data, user, busy, signIn, act }} />
         ) : dm ? (
           <Downloads
             kind={dm[1] ? 'collection' : 'listing'}
@@ -389,12 +390,36 @@ function Home({ data }: { data: Catalog }) {
     </>
   );
 }
+type LicenseCounts = Record<Tier, string>;
+type LibraryEntry = Work & { license: LicenseCounts; viaCollection: boolean };
+
+function LicenseBadges({ license }: { license: LicenseCounts }) {
+  return (
+    <dl className="license-badges" aria-label="Your display licenses">
+      {(['personal', 'exhibition'] as const).map((tier) => {
+        const count = license[tier];
+        const owned = Number(count) > 0;
+        return (
+          <div key={tier} data-tier={tier} data-owned={owned}>
+            <dt>
+              <LicenseEmblem tier={tier} plural={Number(count) > 1} />
+            </dt>
+            <dd>{owned ? <span data-digits={count.length}>{count}</span> : <em>None</em>}</dd>
+          </div>
+        );
+      })}
+    </dl>
+  );
+}
+
 function Card({
+  inLibrary = false,
   work: w,
   index = 0,
   braked,
 }: {
   work: Work;
+  inLibrary?: boolean;
   index?: number;
   braked: Catalog['braked'];
 }) {
@@ -412,16 +437,18 @@ function Card({
       <div className="card-meta">
         <span>{w.item_type ?? 'Collection'}</span>
         <span>
-          {braked === null
-            ? 'Status unavailable'
-            : w.active && !braked
-              ? 'Available'
-              : 'Sale closed'}
+          {inLibrary
+            ? 'In your library'
+            : braked === null
+              ? 'Status unavailable'
+              : w.active && !braked
+                ? 'Available'
+                : 'Sale closed'}
         </span>
       </div>
       <div className="card-title">
         <h3>{w.title}</h3>
-        <span>{BigInt(price) > 0n ? `${tez(price)} ꜩ` : 'Not for sale'}</span>
+        {!inLibrary && <span>{BigInt(price) > 0n ? `${tez(price)} ꜩ` : 'Not for sale'}</span>}
       </div>
       <p>{w.description}</p>
     </a>
@@ -449,7 +476,7 @@ function Detail({ work: w, data, user, busy, act, signIn, setNotice }: Common & 
     key: string;
     access: boolean;
     viaCollection: boolean;
-    license: { personal: string; exhibition: string };
+    license: LicenseCounts;
   } | null>(null);
   const [confirmedPurchase, setConfirmedPurchase] = useState('');
   const ownershipKey = JSON.stringify([
@@ -521,10 +548,7 @@ function Detail({ work: w, data, user, busy, act, signIn, setNotice }: Common & 
                 <p>All sales are final, except where otherwise required by law.</p>
               )}
               {currentOwnership && !currentOwnership.viaCollection && (
-                <p>
-                  Your display licenses: {currentOwnership.license.personal} Personal Display ·{' '}
-                  {currentOwnership.license.exhibition} Exhibition Display.
-                </p>
+                <LicenseBadges license={currentOwnership.license} />
               )}
               <a
                 className="button download-action full"
@@ -626,31 +650,34 @@ function Detail({ work: w, data, user, busy, act, signIn, setNotice }: Common & 
                 !data.config.ready ||
                 !w.active ||
                 BigInt(price) === 0n ||
-                !termsAccepted
+                (Boolean(user.address) && !termsAccepted)
               }
               onClick={() =>
-                act(async () => {
-                  if (!termsAccepted) throw new Error('Review and accept the license terms first.');
-                  const current = await api<Catalog>('/api/catalog');
-                  if (current.braked !== false) throw new Error(saleStatus(current.braked));
-                  if (current.licenseTerms !== terms) {
-                    setAcceptedTerms('');
-                    location.reload();
-                    throw new Error(
-                      'The license terms have changed. Review them again before purchasing.',
-                    );
-                  }
-                  await send(
-                    data.config,
-                    [purchase(data.config.artist, w.kind, w.id, tier, quantity, price)],
-                    setNotice,
-                  );
-                  setConfirmedPurchase(ownershipKey);
-                  setNotice('Purchase confirmed. Your downloads are ready.');
-                  api<any>(`/api/ownership/${w.kind}/${w.id}`)
-                    .then((result) => setOwnership({ ...result, key: ownershipKey }))
-                    .catch(() => {});
-                })
+                !user.address
+                  ? signIn('buyer')
+                  : act(async () => {
+                      if (!termsAccepted)
+                        throw new Error('Review and accept the license terms first.');
+                      const current = await api<Catalog>('/api/catalog');
+                      if (current.braked !== false) throw new Error(saleStatus(current.braked));
+                      if (current.licenseTerms !== terms) {
+                        setAcceptedTerms('');
+                        location.reload();
+                        throw new Error(
+                          'The license terms have changed. Review them again before purchasing.',
+                        );
+                      }
+                      await send(
+                        data.config,
+                        [purchase(data.config.artist, w.kind, w.id, tier, quantity, price)],
+                        setNotice,
+                      );
+                      setConfirmedPurchase(ownershipKey);
+                      setNotice('Purchase confirmed. Your downloads are ready.');
+                      api<any>(`/api/ownership/${w.kind}/${w.id}`)
+                        .then((result) => setOwnership({ ...result, key: ownershipKey }))
+                        .catch(() => {});
+                    })
               }
             >
               {data.braked === null
@@ -659,9 +686,11 @@ function Detail({ work: w, data, user, busy, act, signIn, setNotice }: Common & 
                   ? 'Sale closed'
                   : BigInt(price) === 0n
                     ? 'This tier is unavailable'
-                    : hasAccess
-                      ? 'Purchase additional licenses ↗'
-                      : 'Purchase this ' + w.kind + ' ↗'}
+                    : !user.address
+                      ? 'Sign in to purchase ↗'
+                      : hasAccess
+                        ? 'Purchase additional licenses ↗'
+                        : 'Purchase this ' + w.kind + ' ↗'}
             </button>
             <p className="fine">
               Wallet fees are additional. A non-transferable display license and download. No
@@ -805,11 +834,13 @@ function Detail({ work: w, data, user, busy, act, signIn, setNotice }: Common & 
   );
 }
 function Library({ data, user, busy, signIn, act }: Omit<Common, 'setNotice'>) {
-  const [entries, setEntries] = useState<Work[]>([]),
+  const [entries, setEntries] = useState<LibraryEntry[]>([]),
     [next, setNext] = useState<number | null>(0),
     [loaded, setLoaded] = useState(false);
   const load = async (offset = 0) => {
-    const d = await api(`/api/library?offset=${offset}`);
+    const d = await api<{ entries: LibraryEntry[]; next: number | null }>(
+      `/api/library?offset=${offset}`,
+    );
     setEntries((old) => (offset ? [...old, ...d.entries] : d.entries));
     setNext(d.next);
     setLoaded(true);
@@ -832,8 +863,11 @@ function Library({ data, user, busy, signIn, act }: Omit<Common, 'setNotice'>) {
       {!user.address ? (
         <div className="empty">
           <h2>A wallet is your library card.</h2>
+          <a className="button primary" href="/#works">
+            Browse artworks ↗
+          </a>{' '}
           <button
-            className="primary"
+            className="secondary"
             disabled={!data.config.ready || busy}
             onClick={() => signIn()}
           >
@@ -843,20 +877,32 @@ function Library({ data, user, busy, signIn, act }: Omit<Common, 'setNotice'>) {
       ) : (
         <>
           {loaded && !entries.length && (
-            <p className="empty">
-              No licenses found on this page of the catalog. A recent purchase may still be
-              confirming.
-            </p>
+            <div className="empty">
+              <p>
+                {next === null
+                  ? 'Your purchased artworks will appear here.'
+                  : 'No licenses found on this page of the catalog.'}{' '}
+                A recent purchase may still be confirming.
+              </p>
+              <a className="button primary" href="/#works">
+                Browse artworks ↗
+              </a>
+            </div>
           )}
           <div className="grid">
             {entries.map((w, i) => (
               <div key={`${w.kind}:${w.id}`}>
-                <Card braked={data.braked} work={w} index={i} />
+                <Card inLibrary braked={data.braked} work={w} index={i} />
+                {w.viaCollection ? (
+                  <p>Included in your collection.</p>
+                ) : (
+                  <LicenseBadges license={w.license} />
+                )}
                 <a
-                  className="button secondary full"
+                  className="button download-action full"
                   href={`/download/${w.kind === 'collection' ? 'collection/' : ''}${w.id}`}
                 >
-                  Open downloads ↓
+                  Open Download Page ↓
                 </a>
               </div>
             ))}

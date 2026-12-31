@@ -689,6 +689,77 @@ footer small {
   font-size: 13px;
   line-height: 1.7;
 }
+.license-badges {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin: 18px 0;
+}
+.license-badges > div {
+  display: grid;
+  place-items: center;
+  padding: 6px 2px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  color: #707166;
+  text-align: center;
+}
+.license-badges > div[data-owned='true'] {
+  color: #176038;
+  border-color: #88aa8c;
+  font-weight: 700;
+}
+.license-badges > div[data-owned='true'] .emblem-art {
+  stroke-width: 1.35;
+}
+.license-badges > div[data-owned='true'] text {
+  stroke: currentColor;
+  stroke-width: 0.35px;
+}
+.license-badges > div[data-owned='false'] {
+  border-style: dashed;
+}
+.license-badges > div[data-owned='false'] .emblem-art {
+  opacity: 0.48;
+}
+.license-badges dd em {
+  font:
+    italic 10cqi/1 Georgia,
+    'Times New Roman',
+    serif;
+}
+.license-badges dt,
+.license-badges dd {
+  grid-area: 1 / 1;
+  width: min(160px, 100%);
+  margin: 0;
+}
+.license-badges svg {
+  display: block;
+  height: auto;
+}
+.license-badges dd {
+  container-type: inline-size;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+/* The gallery opening is centered at y=85 in the 160-unit emblem. */
+.license-badges [data-tier='exhibition'] dd {
+  position: relative;
+  top: 3.125%;
+}
+.license-badges dd span {
+  font-size: max(12px, 9cqi);
+  background: var(--paper);
+  padding-inline: 1px;
+}
+.license-badges dd span:is([data-digits='1'], [data-digits='2']) {
+  font-size: 16cqi;
+}
+.license-badges dd span[data-digits='3'] {
+  font-size: 12cqi;
+}
 .purchase-options {
   margin: 22px 0;
 }

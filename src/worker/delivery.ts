@@ -30,7 +30,7 @@ export async function library(req: Request, env: Env) {
     const access =
       has(l) ||
       (w.kind === 'listing' && (await entitled(data, s.address, w.id, String(head.level))));
-    if (access) entries.push({ ...w, license: l });
+    if (access) entries.push({ ...w, license: l, viaCollection: !has(l) });
   }
   const markers = await env.DB.prepare('SELECT listing_id FROM downloads WHERE buyer=?')
     .bind(s.address)

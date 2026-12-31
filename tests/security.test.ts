@@ -326,10 +326,12 @@ describe('collection authorization', () => {
     const owned = await call('/api/ownership/listing/0', undefined, cookie);
     expect(await owned.json()).toMatchObject({ access: true, viaCollection: true });
     const library = await call('/api/library', undefined, cookie);
-    expect(((await library.json()) as any).entries.map((e: any) => e.kind).sort()).toEqual([
-      'collection',
-      'listing',
-    ]);
+    const { entries } = (await library.json()) as any;
+    expect(entries.find((e: any) => e.kind === 'listing')).toMatchObject({ viaCollection: true });
+    expect(entries.find((e: any) => e.kind === 'collection')).toMatchObject({
+      viaCollection: false,
+    });
+    expect(entries.map((e: any) => e.kind).sort()).toEqual(['collection', 'listing']);
     const page = await call('/api/download/collection/0', undefined, cookie);
     expect(await page.json()).toMatchObject({ members: [{ id: '0' }] });
     const file = await call('/download/0/file', undefined, cookie);
