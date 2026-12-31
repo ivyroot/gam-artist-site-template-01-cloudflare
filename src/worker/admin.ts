@@ -1,3 +1,4 @@
+import { websiteExport, saveChecksum } from './website-export';
 import { promoAdmin } from './promos';
 import { createHash } from 'node:crypto';
 import { validateAddress, ValidationResult } from '@taquito/utils';
@@ -78,6 +79,7 @@ export async function admin(req: Request, env: Env, path: string) {
     503,
   );
   if (path.startsWith('/api/admin/promo/')) return promoAdmin(req, env, path);
+  if (path === '/api/admin/export') return websiteExport(env);
   if (path === '/api/admin/status') {
     const files = await env.DB.prepare('SELECT listing_id,name,size,hash FROM files').all();
     const drafts = await env.DB.prepare('SELECT kind,id,data FROM drafts').all();
@@ -291,6 +293,7 @@ export async function admin(req: Request, env: Env, path: string) {
     }
     ensure(obj, 'Upload could not be verified.', 503);
     const hash = createHash('sha256');
+    const md5 = createHash('md5');
     const reader = obj!.body.getReader();
     let size = 0;
     for (;;) {
@@ -298,7 +301,9 @@ export async function admin(req: Request, env: Env, path: string) {
       if (r.done) break;
       size += r.value.length;
       hash.update(r.value);
+      md5.update(r.value);
     }
+    await saveChecksum(env, row!.object_key, md5.digest('hex'), size);
     const digest = hash.digest('hex');
     // Insert-only: simultaneous uploads cannot replace an established original.
     const result = await env.DB.prepare(

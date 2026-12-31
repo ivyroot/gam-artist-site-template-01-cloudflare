@@ -1,0 +1,1 @@
+CREATE TABLE IF NOT EXISTS export_checksums (object_key TEXT PRIMARY KEY, md5 TEXT NOT NULL, size INTEGER NOT NULL);

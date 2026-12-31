@@ -1,3 +1,4 @@
+import checksumMigration from '../migrations/0006_export_checksums.sql?raw';
 import priceMigration from '../migrations/0005_exhibition_prices.sql?raw';
 import termsMigration from '../migrations/0004_site_license_terms.sql?raw';
 import promoMigration from '../migrations/0003_promo_files.sql?raw';
@@ -59,10 +60,12 @@ beforeAll(async () => {
   await live.DB.exec(sourceMigration);
   await live.DB.exec(promoMigration);
   await live.DB.exec(termsMigration);
+  await live.DB.exec(checksumMigration);
 });
 beforeEach(async () => {
   await live.DB.batch(
     [
+      'export_checksums',
       'site_license_terms',
       'work_promo_files',
       'promo_files',
@@ -851,4 +854,42 @@ it('keeps international site names without unsafe filename characters', async ()
   const header = termsDisposition('../"東京 / Art"\r\n');
   expect(decodeURIComponent(header)).toContain("filename*=UTF-8''東京-Art-display-license-terms-");
   expect(header).not.toMatch(/[\/\r\n]/);
+});
+
+it('streams an admin-only catalog with relative file paths and full content checksums', async () => {
+  const path = '/private-stockroom/api/export';
+  expect((await call(path)).status).toBe(401);
+  expect((await call(path, undefined, (await signIn()).cookie)).status).toBe(403);
+  const { cookie } = await signIn('admin');
+  await live.ART_BUCKET.put('private-key', 'abc');
+  await live.PREVIEWS.put('preview-key', 'abc');
+  await live.DB
+    .exec(`INSERT INTO files VALUES('7','private-key','photo.jpg','image/jpeg',3,'digest',1);
+INSERT INTO promo_files VALUES('abc','preview-key','cover.jpg','image/jpeg',0,'cover',1);
+INSERT INTO work_promo_files(kind,work_id,promo_id) VALUES('collection','2','abc');
+INSERT INTO drafts VALUES('collection','2','{"members":["7"]}');
+INSERT INTO events VALUES(1,1,'listed','{"listing_id":"7","website_id":"0","title":"41","active":false}');
+INSERT INTO events VALUES(2,1,'collection_set','{"collection_id":"2","website_id":"0","title":"42"}');`);
+  const response = await call(path, undefined, cookie);
+  expect(response.headers.get('Content-Disposition')).toMatch(
+    /attachment; filename="Test-studio-.*Z.json"/,
+  );
+  const raw = await response.text();
+  expect(raw).not.toMatch(/private-key|preview-key|private-stockroom|rpc.example/);
+  const data = JSON.parse(raw);
+  expect(data).toMatchObject({
+    version: 1,
+    listings: [{ id: '7', title: 'A', active: false }],
+    collections: [{ id: '2', title: 'B' }],
+    drafts: [{ kind: 'collection', id: '2', members: ['7'] }],
+  });
+  expect(data.config).toBeUndefined();
+  expect(data.files[0]).toMatchObject({
+    path: 'originals/7/photo.jpg',
+    sha256: 'digest',
+    listing_id: '7',
+  });
+  expect(data.files[1]).toMatchObject({ alt: 'cover', links: [{ kind: 'collection', id: '2' }] });
+  for (const file of data.files)
+    expect(file).toMatchObject({ size: 3, md5: '900150983cd24fb0d6963f7d28e17f72' });
 });

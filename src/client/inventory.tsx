@@ -178,27 +178,58 @@ export function Inventory({
             {data.sync.error && ` · ${data.sync.error}`}
           </p>
           {page.path === '/website' ? (
-            <WebsiteRegistration
-              website={status?.website}
-              locked={locked}
-              syncComplete={Boolean(data.sync.complete)}
-              busy={busy}
-              origin={data.config.origin}
-              websiteId={data.config.websiteId}
-              register={() =>
-                act(async () => {
-                  const r = await api(inventoryApi('prepare/website'), {
-                    websiteId: data.config.websiteId,
-                  });
-                  await send(data.config, r.transactions, setNotice, 'publish');
-                  await api(inventoryApi('sync'), {});
-                  await refresh();
-                  setNotice(
-                    'Website transaction confirmed. Publishing unlocks when confirmed registration is synced.',
-                  );
-                })
-              }
-            />
+            <>
+              <WebsiteRegistration
+                website={status?.website}
+                locked={locked}
+                syncComplete={Boolean(data.sync.complete)}
+                busy={busy}
+                origin={data.config.origin}
+                websiteId={data.config.websiteId}
+                register={() =>
+                  act(async () => {
+                    const r = await api(inventoryApi('prepare/website'), {
+                      websiteId: data.config.websiteId,
+                    });
+                    await send(data.config, r.transactions, setNotice, 'publish');
+                    await api(inventoryApi('sync'), {});
+                    await refresh();
+                    setNotice(
+                      'Website transaction confirmed. Publishing unlocks when confirmed registration is synced.',
+                    );
+                  })
+                }
+              />
+              <section className="setup-card" aria-labelledby="export-heading">
+                <h2 id="export-heading">Website data export</h2>
+                <p>
+                  Download the last synced catalog and saved drafts. Site configuration and file
+                  contents are excluded.
+                </p>
+                <a className="button" href={root + '/api/export'} download>
+                  Download JSON
+                </a>
+                <details>
+                  <summary>GAM website JSON format · version 1</summary>
+                  <p>
+                    One object contains <code>version</code>, <code>exported_at</code> (UTC),{' '}
+                    <code>listings</code>, <code>collections</code>, <code>drafts</code> and{' '}
+                    <code>files</code>. The filename includes the website name and UTC date and
+                    time.
+                  </p>
+                  <p>
+                    Match drafts to published records by kind and string ID. Collection members are
+                    ordered listing IDs. Prices are strings in mutez.
+                  </p>
+                  <p>
+                    Each file has a relative path, original name, content type, size in bytes and
+                    hexadecimal MD5. Originals include a listing ID and SHA-256. Preview images
+                    include alt text and links to works with gallery positions. A null MD5 means the
+                    file was missing from storage.
+                  </p>
+                </details>
+              </section>
+            </>
           ) : editing && !work ? (
             <p>
               This item is missing from the synced catalog.{' '}

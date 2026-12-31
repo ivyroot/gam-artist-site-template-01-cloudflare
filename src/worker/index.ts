@@ -30,7 +30,8 @@ export async function route(req: Request, env: Env): Promise<Response> {
   if (inventory && path.startsWith(`${inventory}/api/`)) {
     const action = path.slice(`${inventory}/api/`.length);
     ensure(
-      req.method === 'POST' || (req.method === 'GET' && action === 'status'),
+      req.method === 'POST' ||
+        (req.method === 'GET' && (action === 'status' || action === 'export')),
       'Method not allowed.',
       405,
     );

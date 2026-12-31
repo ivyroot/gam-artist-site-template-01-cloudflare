@@ -67,6 +67,8 @@ it('keeps new art, photo management and registration separate', () => {
   expect(photos).not.toMatch(/<form|Website registration|Sync chain/);
   const website = render('/website');
   expect(website).toContain('Website registration');
+  expect(website).toContain('Website data export');
+  expect(website).toContain('/api/export');
   expect(website).not.toMatch(/<form|Promotional image library/);
 });
 
