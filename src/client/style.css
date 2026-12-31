@@ -1179,14 +1179,29 @@ legend {
 }
 @media (max-width: 580px) {
   .topline {
-    font-size: 7px;
+    font-size: 8px;
+    letter-spacing: 0.8px;
+    align-items: center;
+    gap: 12px;
     padding: 9px 5%;
   }
   .topline span {
-    font-size: 7px;
+    font-size: inherit;
+    white-space: nowrap;
   }
   header {
-    gap: 14px;
+    gap: 10px 8px;
+    padding: 14px 5% 6px;
+  }
+  header:has(> button + button) .brand {
+    width: 100%;
+  }
+  header > button {
+    flex: 1 0 auto;
+    min-height: 42px;
+    padding: 8px;
+    font-size: 11px;
+    gap: 6px;
   }
   .brand {
     font-size: 14px;
@@ -1195,13 +1210,13 @@ legend {
   .brand-mark {
     font-size: 28px;
   }
-  .wallet {
-    padding: 9px;
-    font-size: 9px;
+  header nav {
+    justify-content: space-around;
+    gap: 8px;
+    font-size: 13px;
   }
-  nav {
-    gap: 35px;
-    font-size: 11px;
+  header nav a {
+    padding: 12px 0;
   }
   main {
     padding: 0 5%;
@@ -1212,7 +1227,7 @@ legend {
     gap: 20px;
   }
   .hero h1 {
-    font-size: 67px;
+    font-size: clamp(42px, 13vw, 67px);
     letter-spacing: -2px;
   }
   .hero-copy {
@@ -1310,12 +1325,14 @@ legend {
     gap: 25px;
   }
   .page {
-    padding: 40px 0;
+    padding: 26px 0;
   }
   .page > h1 {
-    font-size: 52px;
+    font-size: clamp(38px, 12vw, 52px);
+    overflow-wrap: anywhere;
   }
   .two {
+    grid-template-columns: 1fr;
     gap: 12px;
   }
   .admin-toolbar {
@@ -1345,6 +1362,20 @@ legend {
   footer > div:nth-child(2) {
     order: 3;
     width: 100%;
+  }
+}
+@media (max-width: 480px) {
+  .grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .card h3 {
+    font-size: 25px;
+  }
+  .card-meta {
+    font-size: 10px;
+  }
+  .card > p {
+    font-size: 13px;
   }
 }
 @media (prefers-reduced-motion: reduce) {
