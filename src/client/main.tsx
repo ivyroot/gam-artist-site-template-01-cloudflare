@@ -517,7 +517,9 @@ function Detail({ work: w, data, user, busy, act, signIn, setNotice }: Common & 
                     ? 'Your collection is ready to download.'
                     : 'The artwork is yours to download and display.'}
               </h2>
-              {purchaseConfirmed && <p>This sale is final. Your statutory rights still apply.</p>}
+              {purchaseConfirmed && (
+                <p>All sales are final, except where otherwise required by law.</p>
+              )}
               {currentOwnership && !currentOwnership.viaCollection && (
                 <p>
                   Your display licenses: {currentOwnership.license.personal} Personal Display ·{' '}
