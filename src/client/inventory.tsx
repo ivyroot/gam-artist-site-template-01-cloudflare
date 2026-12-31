@@ -54,16 +54,30 @@ function ArtistAccount({
   );
 }
 
-export function Inventory({
-  path,
-  data,
-  user,
-  busy,
-  act,
-  reload,
-  signIn,
-  setNotice,
-}: Common & { path: string; reload: () => Promise<void> }) {
+type InventoryProps = Common & { path: string; reload: () => Promise<void> };
+
+export function Inventory(props: InventoryProps) {
+  const { data, user, busy, signIn } = props;
+  const { ready, artist } = data.config;
+  if (!ready || !artist || user.role !== 'admin' || user.address !== artist) {
+    return (
+      <section className="page empty">
+        <h1>Private page</h1>
+        <p>This page is reserved for the artist.</p>
+        <button
+          className="primary"
+          disabled={busy || !ready || !artist}
+          onClick={() => signIn('admin')}
+        >
+          Sign in as artist ↗
+        </button>
+      </section>
+    );
+  }
+  return <ArtistInventory {...props} />;
+}
+
+function ArtistInventory({ path, data, busy, act, reload, setNotice }: InventoryProps) {
   const root = inventoryRoot(path);
   const page = artistPage(path, root)!;
   const suffix = path.slice(root.length);
@@ -71,7 +85,7 @@ export function Inventory({
   const editing = suffix.startsWith('/edit/');
   const work = editing ? data.works.find((item) => '/edit' + href(item) === suffix) : undefined;
   const [status, setStatus] = useState<{ files: unknown[]; website: WebsiteRegistrationStatus }>();
-  const needsStatus = user.role === 'admin' && !account && page.path !== '/promo-photos';
+  const needsStatus = !account && page.path !== '/promo-photos';
   const locked = data.braked !== false;
   const refresh = async () => {
     setStatus(await api(inventoryApi('status')));
@@ -113,37 +127,7 @@ export function Inventory({
           </a>
         ))}
       </nav>
-      {!data.config.ready ? (
-        <div className="setup-card">
-          <h2>Set up your website.</h2>
-          <ol>
-            <li>
-              Set your name, artist address, network, shared GAM contract, RPC, catalog source,
-              canonical origin, and website ID in <code>site.config.json</code>.
-            </li>
-            <li>
-              Set a random <code>SESSION_SECRET</code> and apply the D1 migration. Follow the
-              repository’s deployment guide.
-            </li>
-            <li>Deploy, return here, and sign in with the configured artist wallet.</li>
-            <li>
-              Register your website, upload an original and a public preview, then approve its
-              listing in your wallet.
-            </li>
-          </ol>
-          <p>
-            No wallet keys are stored on this site. Your account owns the files and infrastructure.
-          </p>
-        </div>
-      ) : user.role !== 'admin' ? (
-        <div className="empty">
-          <h2>Your wallet opens your {account ? 'account' : 'inventory'}.</h2>
-          <p>Sign in with {short(data.config.artist)} to manage this deployment.</p>
-          <button className="primary" disabled={busy} onClick={() => signIn('admin')}>
-            Sign in as artist ↗
-          </button>
-        </div>
-      ) : account ? (
+      {account ? (
         <ArtistAccount {...{ data, busy, act, reload, setNotice }} />
       ) : page.path === '/promo-photos' ? (
         <PromoLibrary onChange={reload} />

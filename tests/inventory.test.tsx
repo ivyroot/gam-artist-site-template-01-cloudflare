@@ -20,7 +20,11 @@ const works: Work[] = [
   work,
   { ...work, kind: 'collection', title: 'Winter', active: false, members: ['7'] },
 ];
-function render(path = '', items = works) {
+function render(
+  path = '',
+  items = works,
+  user: React.ComponentProps<typeof Inventory>['user'] = { role: 'admin', address: 'tz1artist' },
+) {
   const data = {
     works: items,
     config: { ready: true, artist: 'tz1artist', origin: 'https://example.org', websiteId: '0' },
@@ -31,7 +35,7 @@ function render(path = '', items = works) {
     <Inventory
       path={'/stockroom' + path}
       data={data}
-      user={{ role: 'admin', address: 'tz1artist' }}
+      user={user}
       busy={false}
       act={vi.fn()}
       reload={vi.fn()}
@@ -80,4 +84,26 @@ it('uses listing terminology in the listing forms and keeps collection controls 
   }
   expect(render('/edit/listing/7')).toContain('Listing gallery');
   expect(render('/edit/collection/7')).toContain('Collection gallery');
+});
+
+it.each([
+  { role: null, address: null },
+  { role: 'buyer', address: 'tz1collector' },
+  { role: 'buyer', address: 'tz1artist' },
+  { role: 'admin', address: 'tz1previous' },
+])('shows only artist sign-in on every private route for %o', (user) => {
+  const prompt = render('', works, user);
+  expect(prompt).toContain('Sign in as artist');
+  expect(prompt).not.toMatch(/<nav|Inventory|New Art|Promo Photos|Website|Account|Snow|<form/);
+  for (const path of [
+    '/new-art',
+    '/new-art/collection',
+    '/promo-photos',
+    '/website',
+    '/account',
+    '/edit/listing/7',
+    '/edit/collection/7',
+  ]) {
+    expect(render(path, works, user)).toBe(prompt);
+  }
 });
