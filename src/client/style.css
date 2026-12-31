@@ -728,6 +728,12 @@ footer small {
     'Times New Roman',
     serif;
 }
+@container (width < 160px) {
+  .license-badges [data-tier='personal'] dd em {
+    position: relative;
+    bottom: 1.5px;
+  }
+}
 .license-badges dt,
 .license-badges dd {
   grid-area: 1 / 1;
