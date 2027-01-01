@@ -96,7 +96,12 @@ test('catalog sources have explicit per-mode defaults and local chain identity i
   for (const mode of modes) {
     const site = resolveSite(template, mode);
     assert.equal(site.catalogSource, mode === 'local-dev' ? 'rpc' : 'tzkt');
-    assert.equal(site.catalogStartLevel, 0);
+    const testnet = mode.endsWith('-testnet');
+    assert.equal(site.catalogStartLevel, testnet ? 6600732 : 0);
+    if (testnet) {
+      assert.equal(site.contract, 'KT1KQEgxo171cwo2WmiYNPst7hzHtSuWt3ah');
+      assert.equal(site.chainId, 'NetXsqzbfFenSTS');
+    }
     assert.equal(runtimeSite(site).catalogSource, site.catalogSource);
   }
   assert.equal(template.modes['local-dev'].contract, '');
