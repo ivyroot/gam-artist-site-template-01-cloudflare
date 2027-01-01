@@ -856,6 +856,7 @@ code {
   font-size: 10px;
 }
 form label,
+.preview-fields div,
 .verify label,
 .setup-card label {
   display: block;
@@ -1031,6 +1032,46 @@ label small {
   max-width: 720px;
   scroll-margin-top: 24px;
 }
+.registration-required {
+  display: flex;
+  width: 80%;
+  margin: 0 auto 20px;
+  padding: 14px 28px;
+  justify-content: space-between;
+  border-radius: 48px;
+  border-color: var(--orange);
+  background: #f6e4dc;
+  font-weight: 400;
+  line-height: 1.6;
+}
+.registration-required .eyebrow {
+  display: block;
+  margin: 0 0 2px;
+  color: #862d1a;
+}
+.registration-required [aria-hidden] {
+  flex: none;
+  color: var(--orange);
+  font-size: 20px;
+}
+.registration-required > span:first-of-type {
+  flex: 1;
+}
+.registration-required:hover {
+  background: #f2d9cd;
+}
+.editor-preview {
+  mask-image: linear-gradient(black 35%, transparent 100%);
+}
+.preview-fields div::after {
+  content: '';
+  display: block;
+  height: 40px;
+  margin-top: 6px;
+  border: 1px solid #cebea5;
+  border-radius: 3px;
+  background: #fffaf0e8;
+}
 .editor-new {
   padding: clamp(20px, 3.2vw, 38px);
   border: 1px solid #d4bea0;
@@ -1184,6 +1225,9 @@ legend {
   }
 }
 @media (max-width: 580px) {
+  .registration-required {
+    width: 100%;
+  }
   .topline {
     font-size: 8px;
     letter-spacing: 0.8px;

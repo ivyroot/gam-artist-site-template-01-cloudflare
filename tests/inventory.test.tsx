@@ -63,9 +63,8 @@ it('opens the matching editor even when IDs overlap', () => {
   expect(render('/edit/listing/8')).not.toContain('<form');
 });
 it('keeps new art, photo management and registration separate', () => {
-  expect(render('/new-art')).toContain('Create a new listing');
   expect(render('/new-art')).toContain('<h2>Create a Listing</h2>');
-  expect(render('/new-art/collection')).toContain('Create a new collection');
+  expect(render('/new-art/collection')).toContain('<h2>New collection</h2>');
   const photos = render('/promo-photos');
   expect(photos).toContain('Promotional image library');
   expect(photos).not.toMatch(/<form|Website registration|Sync chain/);
@@ -76,11 +75,25 @@ it('keeps new art, photo management and registration separate', () => {
   expect(website).not.toMatch(/<form|Promotional image library/);
 });
 
+it.each(['listing', 'collection'])('requires registration before starting a %s', (kind) => {
+  const html = render(kind === 'listing' ? '/new-art' : '/new-art/collection');
+  expect(html).toContain('class="button registration-required" href="/stockroom/website"');
+  expect(html).toContain(
+    `Before creating ${kind}s you need to register this web storefront onchain.`,
+  );
+  expect(html).toContain('LOCKED');
+  expect(html).toContain('Title (required)');
+  expect(html).toContain(kind === 'listing' ? '>Type<' : 'Short description');
+  expect(html).not.toMatch(/<form|<input|<textarea|Extended description|Promotional images/);
+  const edit = render('/edit/' + kind + '/7');
+  expect(edit).not.toContain('registration-required');
+  expect(edit).toContain('Promotional images for this ' + kind);
+});
+
 it('uses listing terminology in the listing forms and keeps collection controls distinct', () => {
   for (const path of ['/new-art', '/edit/listing/7']) {
     const html = render(path);
     expect(html.replace(/<[^>]+>/g, ' ')).not.toMatch(/\b(?:art)?works?\b/i);
-    expect(html).toContain('Promotional images for this listing');
   }
   expect(render('/edit/listing/7')).toContain('Listing gallery');
   expect(render('/edit/collection/7')).toContain('Collection gallery');

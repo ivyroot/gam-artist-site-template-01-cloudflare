@@ -324,8 +324,9 @@ function WorkEditor({
     [publishError, setPublishError] = useState(''),
     [publishProgress, setPublishProgress] = useState(''),
     [selectedWork, setSelectedWork] = useState(work ? work.kind + ':' + work.id : null);
+  const creationLocked = !work && !websiteRegistered;
   useEffect(() => {
-    if (w.id || locked || !data.sync.complete) return;
+    if (creationLocked || w.id || locked || !data.sync.complete) return;
     let cancelled = false;
     api<{ id: string }>(inventoryApi('next-id'), { kind })
       .then(({ id }) => {
@@ -340,35 +341,74 @@ function WorkEditor({
     return () => {
       cancelled = true;
     };
-  }, [w.id, kind, locked, data.sync.complete, data.sync.updated]);
+  }, [w.id, kind, creationLocked, locked, data.sync.complete, data.sync.updated]);
   const publicationReady = !locked && data.sync.complete && websiteRegistered;
   const change = (field: keyof Work, value: unknown) => setW((old) => ({ ...old, [field]: value }));
+  const links = (
+    <div className="editor-links">
+      {selectedWork ? (
+        <a className="button" href={root}>
+          ← Inventory
+        </a>
+      ) : (
+        <>
+          <a
+            className="button"
+            aria-current={kind === 'listing' ? 'page' : undefined}
+            href={root + '/new-art'}
+          >
+            + New listing
+          </a>
+          <a
+            className="button"
+            aria-current={kind === 'collection' ? 'page' : undefined}
+            href={root + '/new-art/collection'}
+          >
+            + New collection
+          </a>
+        </>
+      )}
+    </div>
+  );
+  if (creationLocked) {
+    return (
+      <div className="work-editor">
+        {links}
+        <section className="editor editor-new editor-preview">
+          <div className="section-head">
+            <h2>{kind === 'listing' ? 'Create a Listing' : 'New collection'}</h2>
+            <span className="eyebrow">LOCKED</span>
+          </div>
+          <div aria-hidden="true" className="preview-fields">
+            <div>Title (required)</div>
+            <div>{kind === 'listing' ? 'Type' : 'Short description (up to 300 UTF-8 bytes)'}</div>
+          </div>
+        </section>
+        <a className="button registration-required" href={root + '/website'}>
+          <svg
+            aria-hidden="true"
+            width="22"
+            height="22"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.8"
+          >
+            <rect x="4" y="10" width="16" height="12" rx="3" />
+            <path d="M7 10V7a5 5 0 0 1 10 0v3M12 15v2" />
+          </svg>
+          <span>
+            <span className="eyebrow">WEBSITE REGISTRATION</span>
+            Before creating {kind}s you need to register this web storefront onchain.
+          </span>
+          <span aria-hidden="true">→</span>
+        </a>
+      </div>
+    );
+  }
   return (
     <div className="work-editor">
-      <div className="editor-links">
-        {selectedWork ? (
-          <a className="button" href={root}>
-            ← Inventory
-          </a>
-        ) : (
-          <>
-            <a
-              className="button"
-              aria-current={kind === 'listing' ? 'page' : undefined}
-              href={root + '/new-art'}
-            >
-              + New listing
-            </a>
-            <a
-              className="button"
-              aria-current={kind === 'collection' ? 'page' : undefined}
-              href={root + '/new-art/collection'}
-            >
-              + New collection
-            </a>
-          </>
-        )}
-      </div>
+      {links}
       <form
         className={`editor${selectedWork ? '' : ' editor-new'}`}
         noValidate
@@ -704,7 +744,7 @@ function WorkEditor({
                       : 'Review & publish in wallet ↗'}
         </button>
         <p className="fine" id="publish-requirement">
-          {!locked && !websiteRegistered && (
+          {selectedWork && !locked && !websiteRegistered && (
             <>
               <a href={root + '/website'}>Website registration</a> must be confirmed before
               publishing. You can prepare files and details now.{' '}
