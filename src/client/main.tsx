@@ -258,10 +258,7 @@ function Home({ data }: { data: Catalog }) {
         </div>
         <div className="hero-note">
           <span className="hand-star">✷</span>
-          <p>
-            A little less scrolling.
-            <br />A little more looking.
-          </p>
+          <p>The best way to support art is to display it.</p>
           <span className="caption">MADE TO BE DISPLAYED, NOT TRADED.</span>
         </div>
       </section>
