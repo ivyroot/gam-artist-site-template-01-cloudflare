@@ -656,10 +656,8 @@ footer small {
   font-size: 14px;
   white-space: pre-wrap;
 }
-.license-tabs {
-  display: flex;
-  margin-bottom: 16px;
-  border-bottom: 1px solid var(--line);
+.license-option h3 {
+  margin: 16px 0 8px;
 }
 .purchase-confirmed {
   margin: 26px 0;
@@ -769,27 +767,25 @@ footer small {
 .purchase-options {
   margin: 22px 0;
 }
-.purchase-options > summary {
-  cursor: pointer;
-  font-size: 13px;
-  font-weight: 600;
-  padding: 12px 0;
+.purchase-options > h2 {
+  margin: 0;
+  font-size: clamp(25px, 2.4vw, 30px);
+  line-height: 1.15;
+  letter-spacing: -0.025em;
 }
-.license-tabs button {
-  border: none;
-  border-radius: 0;
-  padding: 13px 15px;
-  color: var(--muted);
-}
-.license-tabs button.active {
-  border-bottom: 2px solid var(--orange);
-  color: var(--ink);
+.license-option h3:first-child {
+  margin-top: 12px;
 }
 .purchase-row {
   display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
   justify-content: space-between;
   align-items: center;
   margin: 24px 0;
+}
+.purchase-options > .check {
+  padding-block: 6px 10px;
 }
 .purchase-row strong {
   font-family: Georgia, serif;
@@ -804,7 +800,20 @@ footer small {
 }
 .purchase-row label {
   font-size: 10px;
-  max-width: 80px;
+}
+.license-type {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
+  margin-top: 20px;
+  font-size: 13px;
+  font-weight: 600;
+}
+.license-type select {
+  min-width: 0;
+  margin-top: 0;
+  font-weight: 400;
 }
 .purchase-row input {
   width: 75px;

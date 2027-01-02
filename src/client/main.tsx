@@ -460,15 +460,12 @@ export interface Common {
   setNotice: (s: string) => void;
 }
 function Detail({ work: w, data, user, busy, act, signIn, setNotice }: Common & { work?: Work }) {
-  const [tier, setTier] = useState<Tier>('personal'),
-    [quantity, setQuantity] = useState('1'),
-    [rating, setRating] = useState(''),
+  const [tier, setTier] = useState<Tier>('personal');
+  const [quantity, setQuantity] = useState('1');
+  const [rating, setRating] = useState(''),
     [comment, setComment] = useState('');
   const [acceptedTerms, setAcceptedTerms] = useState('');
   const terms = data.licenseTerms ?? '';
-  const tierName = tier === 'personal' ? 'Personal Display' : 'Exhibition Display';
-  const termsKey = JSON.stringify([w?.kind, w?.id, tier, terms]);
-  const termsAccepted = Boolean(terms.trim() && acceptedTerms === termsKey);
   const [ownership, setOwnership] = useState<{
     key: string;
     access: boolean;
@@ -507,7 +504,11 @@ function Detail({ work: w, data, user, busy, act, signIn, setNotice }: Common & 
         <a href="/">Back to works</a>
       </section>
     );
+  const tierName = tier === 'personal' ? 'Personal Display' : 'Exhibition Display';
+  const termsKey = JSON.stringify([w.kind, w.id, tier, terms]);
+  const termsAccepted = Boolean(terms.trim() && acceptedTerms === termsKey);
   const price = tier === 'personal' ? w.personal_price : w.exhibition_price;
+
   const collections = data.works.filter(
     (c) => c.kind === 'collection' && c.members?.includes(w.id) && c.active,
   );
@@ -559,39 +560,37 @@ function Detail({ work: w, data, user, busy, act, signIn, setNotice }: Common & 
               </p>
             </section>
           )}
-          <details
-            className="purchase-options"
-            open={!hasAccess && data.braked === false}
-            key={`${ownershipKey}:${hasAccess}`}
-          >
-            <summary>
+          {!hasAccess && (
+            <a
+              className="button secondary full"
+              href={`/download/${w.kind === 'collection' ? 'collection/' : ''}${w.id}`}
+            >
+              Already purchased? Open downloads ↓
+            </a>
+          )}
+          <section className="purchase-options">
+            <h2>
               {data.braked !== false
                 ? 'License terms and prices · checkout closed'
                 : hasAccess
                   ? 'Buy additional display licenses'
                   : 'Purchase a display license'}
-            </summary>
-            <div className="license-tabs">
-              <button
-                className={tier === 'personal' ? 'active' : ''}
-                onClick={() => setTier('personal')}
-              >
-                Personal Display
-              </button>
-              <button
-                className={tier === 'exhibition' ? 'active' : ''}
-                onClick={() => setTier('exhibition')}
-              >
-                Exhibition Display
-              </button>
+            </h2>
+            <div className="license-option">
+              <h3>Personal Display</h3>
+              <p>
+                Enjoy artwork on screens you personally control, at home or elsewhere. Your
+                household and personal guests may enjoy it with you. Incidental viewing by others is
+                permitted.
+              </p>
+              <h3>Exhibition Display</h3>
+              <p>
+                Exhibit artwork on screens in physical spaces you operate, including offices, shops,
+                galleries, museums, plazas and parks. Both free and ticketed exhibitions are
+                covered. Includes Personal Display rights.
+              </p>
             </div>
             <div id="license-terms">
-              <h3>{tierName}</h3>
-              <p>
-                {tier === 'personal'
-                  ? 'Enjoy artwork on screens you personally control, at home or elsewhere. Your household and personal guests may enjoy it with you. Incidental viewing by others is permitted.'
-                  : 'Exhibit artwork on screens in physical spaces you operate, including offices, shops, galleries, museums, plazas and parks. Both free and ticketed exhibitions are covered. Includes Personal Display rights.'}
-              </p>
               <p>
                 <strong>Both licenses are for in-person viewing.</strong> Each license covers one
                 screen at a time. Neither permits publishing the artwork itself online, exhibiting
@@ -612,19 +611,23 @@ function Detail({ work: w, data, user, busy, act, signIn, setNotice }: Common & 
                 <strong>All sales are final.</strong> No returns, exchanges or refunds for a change
                 of mind. Your statutory rights are unaffected.
               </p>
-              {terms.trim() && (
-                <label className="check">
-                  <input
-                    type="checkbox"
-                    checked={termsAccepted}
-                    onChange={(e) => setAcceptedTerms(e.target.checked ? termsKey : '')}
-                  />
-                  I agree to the Shared License Terms and the {tierName} Tier for this purchase.
-                </label>
-              )}
             </div>
+            <label className="license-type">
+              License type
+              <select
+                value={tier}
+                disabled={busy}
+                onChange={(e) => {
+                  setTier(e.target.value as Tier);
+                  setAcceptedTerms('');
+                }}
+              >
+                <option value="personal">Personal Display</option>
+                <option value="exhibition">Exhibition Display</option>
+              </select>
+            </label>
             <div className="purchase-row">
-              <strong>
+              <strong aria-live="polite">
                 {tez(price)} ꜩ <small>per license</small>
               </strong>
               <label>
@@ -639,6 +642,16 @@ function Detail({ work: w, data, user, busy, act, signIn, setNotice }: Common & 
                 />
               </label>
             </div>
+            {terms.trim() && (
+              <label className="check">
+                <input
+                  type="checkbox"
+                  checked={termsAccepted}
+                  onChange={(e) => setAcceptedTerms(e.target.checked ? termsKey : '')}
+                />
+                I agree to the Shared License Terms and the {tierName} Tier for this purchase.
+              </label>
+            )}
             <button
               className="primary full"
               disabled={
@@ -690,10 +703,10 @@ function Detail({ work: w, data, user, busy, act, signIn, setNotice }: Common & 
                         : 'Purchase this ' + w.kind + ' ↗'}
             </button>
             <p className="fine">
-              Wallet fees are additional. A non-transferable display license and download. No
+              Network fees are additional. A non-transferable display license and download. No
               edition limit. Repeat purchases are charged in full. No change-of-mind refunds.
             </p>
-          </details>
+          </section>
           {data.braked === false && !w.active && collections.length > 0 && (
             <p>
               Available in{' '}
@@ -703,14 +716,6 @@ function Detail({ work: w, data, user, busy, act, signIn, setNotice }: Common & 
                 </a>
               ))}
             </p>
-          )}
-          {!hasAccess && (
-            <a
-              className="button secondary full"
-              href={`/download/${w.kind === 'collection' ? 'collection/' : ''}${w.id}`}
-            >
-              Already purchased? Open downloads ↓
-            </a>
           )}
           {w.kind === 'collection' && (
             <p className="fine">
